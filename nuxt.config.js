@@ -23,12 +23,19 @@ export default {
 
   css: ['@mdi/font/css/materialdesignicons.css', '@/assets/css/main.css'],
 
+  plugins: [
+    {
+      src: '~/plugins/cart-persistence.js',
+      mode: 'client',
+    },
+  ],
+
   buildModules: ['@nuxtjs/vuetify', '@nuxtjs/eslint-module'],
 
   modules: ['@nuxtjs/axios'],
 
   axios: {
-    baseURL: process.env.API_BASE_URL || 'http://localhost:3001',
+    baseURL: 'http://127.0.0.1:3001',
   },
 
   vuetify: {

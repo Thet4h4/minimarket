@@ -1,0 +1,115 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "title": "Wireless Headphones",
+      "description": "High quality wireless headphones.",
+      "price": 89.99,
+      "category": "electronics",
+      "thumbnail": "/products/wireless-headphone.jpg",
+      "stock": 20
+    },
+    {
+      "id": 2,
+      "title": "Classic T-Shirt",
+      "description": "Comfortable cotton t-shirt.",
+      "price": 24.99,
+      "category": "fashion",
+      "thumbnail": "/products/classicT-Shirt.jpg",
+      "stock": 35
+    },
+    {
+      "id": 3,
+      "title": "Smart Watch",
+      "description": "Modern smartwatch with fitness tracking and notifications.",
+      "price": 129.99,
+      "category": "electronics",
+      "thumbnail": "/products/SmartWatch.jpg",
+      "stock": 15
+    },
+    {
+      "id": 4,
+      "title": "Running Sneakers",
+      "description": "Lightweight sneakers designed for everyday comfort.",
+      "price": 74.99,
+      "category": "fashion",
+      "thumbnail": "/products/RunningSneakers.jpg",
+      "stock": 22
+    },
+    {
+      "id": 5,
+      "title": "Travel Backpack",
+      "description": "Spacious backpack for travel, school, and daily use.",
+      "price": 59.99,
+      "category": "accessories",
+      "thumbnail": "/products/TravelBackpack.jpg",
+      "stock": 18
+    },
+    {
+      "id": 6,
+      "title": "Wireless Earbuds",
+      "description": "Compact wireless earbuds with clear sound.",
+      "price": 89.99,
+      "category": "electronics",
+      "thumbnail": "/products/WirelessEarbuds.jpg",
+      "stock": 30
+    },
+    {
+      "id": 7,
+      "title": "Cotton T-Shirt",
+      "description": "Soft cotton t-shirt for everyday wear.",
+      "price": 24.99,
+      "category": "fashion",
+      "thumbnail": "/products/CottonT-Shirt.jpg",
+      "stock": 40
+    },
+    {
+      "id": 8,
+      "title": "Gaming Controller",
+      "description": "Ergonomic wireless controller for gaming.",
+      "price": 59.99,
+      "category": "gaming",
+      "thumbnail": "/products/GamingController.jpg",
+      "stock": 12
+    },
+    {
+      "id": 9,
+      "title": "Bluetooth Speaker",
+      "description": "Portable speaker with rich and balanced sound.",
+      "price": 34.99,
+      "category": "electronics",
+      "thumbnail": "https://placehold.co/600x600?text=Speaker",
+      "stock": 25
+    },
+    {
+      "id": 10,
+      "title": "Sunglasses",
+      "description": "Classic sunglasses with a lightweight frame.",
+      "price": 29.99,
+      "category": "accessories",
+      "thumbnail": "https://placehold.co/600x600?text=Sunglasses",
+      "stock": 20
+    },
+    {
+      "id": 11,
+      "title": "Coffee Maker",
+      "description": "Compact coffee maker for your home.",
+      "price": 49.99,
+      "category": "home",
+      "thumbnail": "https://placehold.co/600x600?text=Coffee+Maker",
+      "stock": 10
+    },
+    {
+      "id": 12,
+      "title": "Water Bottle",
+      "description": "Reusable insulated stainless steel bottle.",
+      "price": 19.99,
+      "category": "home",
+      "thumbnail": "https://placehold.co/600x600?text=Water+Bottle",
+      "stock": 35
+    }
+  ],
+  "categories": [],
+  "users": [],
+  "orders": []
+}
