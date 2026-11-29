@@ -1,5 +1,5 @@
-const jsonServer = require('json-server')
 const path = require('path')
+const jsonServer = require('json-server')
 
 const app = jsonServer.create()
 

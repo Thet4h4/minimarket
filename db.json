@@ -78,7 +78,7 @@
       "description": "Portable speaker with rich and balanced sound.",
       "price": 34.99,
       "category": "electronics",
-      "thumbnail": "https://placehold.co/600x600?text=Speaker",
+      "thumbnail": "/products/BluetoothSpeaker.jpg",
       "stock": 25
     },
     {
@@ -87,26 +87,8 @@
       "description": "Classic sunglasses with a lightweight frame.",
       "price": 29.99,
       "category": "accessories",
-      "thumbnail": "https://placehold.co/600x600?text=Sunglasses",
+      "thumbnail": "/products/Sunglasses.jpg",
       "stock": 20
-    },
-    {
-      "id": 11,
-      "title": "Coffee Maker",
-      "description": "Compact coffee maker for your home.",
-      "price": 49.99,
-      "category": "home",
-      "thumbnail": "https://placehold.co/600x600?text=Coffee+Maker",
-      "stock": 10
-    },
-    {
-      "id": 12,
-      "title": "Water Bottle",
-      "description": "Reusable insulated stainless steel bottle.",
-      "price": 19.99,
-      "category": "home",
-      "thumbnail": "https://placehold.co/600x600?text=Water+Bottle",
-      "stock": 35
     }
   ],
   "categories": [],
