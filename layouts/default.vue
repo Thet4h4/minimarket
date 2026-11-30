@@ -1,6 +1,6 @@
 <template>
   <v-app>
-    <v-app-bar app color="white" elevation="1">
+    <v-app-bar app height="64" color="white" elevation="1">
       <v-app-bar-nav-icon class="d-md-none" @click="drawer = !drawer" />
 
       <nuxt-link to="/" class="brand">

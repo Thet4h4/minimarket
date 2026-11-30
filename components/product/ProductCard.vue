@@ -112,6 +112,7 @@ export default {
   overflow: hidden;
   background: #ffffff;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  container-type: inline-size;
 }
 
 .product-card:hover {
