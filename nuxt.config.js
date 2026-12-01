@@ -28,6 +28,10 @@ export default {
       src: '~/plugins/cart-persistence.js',
       mode: 'client',
     },
+    {
+      src: '~/plugins/auth-persistence.js',
+      mode: 'client',
+    },
   ],
 
   buildModules: ['@nuxtjs/vuetify', '@nuxtjs/eslint-module'],

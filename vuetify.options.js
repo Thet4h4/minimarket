@@ -5,7 +5,7 @@ export default {
       light: {
         primary: '#2F9E6B',
         secondary: '#64748B',
-        accent: '#10B981',
+        accent: '#0891b2',
         error: '#DC2626',
         warning: '#D97706',
         info: '#2563EB',

@@ -1,5 +1,10 @@
+import * as authApi from '~/api/auth'
+
 export const state = () => ({
   cart: [],
+
+  user: null,
+  token: null,
 })
 
 export const getters = {
@@ -11,6 +16,10 @@ export const getters = {
       (total, item) => total + item.price * item.quantity,
       0
     )
+  },
+
+  isAuthenticated(state) {
+    return !!state.token
   },
 }
 
@@ -54,6 +63,16 @@ export const mutations = {
   CLEAR_CART(state) {
     state.cart = []
   },
+
+  SET_AUTH(state, { user, token }) {
+    state.user = user
+    state.token = token
+  },
+
+  CLEAR_AUTH(state) {
+    state.user = null
+    state.token = null
+  },
 }
 
 export const actions = {
@@ -71,5 +90,31 @@ export const actions = {
 
   clearCart({ commit }) {
     commit('CLEAR_CART')
+  },
+
+  async login({ commit }, userData) {
+    const response = await authApi.login(this.$axios, userData)
+
+    commit('SET_AUTH', {
+      user: response.user,
+      token: response.accessToken,
+    })
+
+    return response
+  },
+
+  async register({ commit }, userData) {
+    const response = await authApi.register(this.$axios, userData)
+
+    commit('SET_AUTH', {
+      user: response.user,
+      token: response.accessToken,
+    })
+
+    return response
+  },
+
+  logout({ commit }) {
+    commit('CLEAR_AUTH')
   },
 }

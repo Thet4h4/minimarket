@@ -90,14 +90,6 @@ export default {
       cartMessage: '',
     }
   },
-
-  methods: {
-    addToCart() {
-      this.$store.dispatch('addToCart', this.product)
-      this.cartMessage = 'Product added to your cart!'
-    },
-  },
-
   head() {
     return {
       title: `${this.product.title} | MiniMarket`,
@@ -110,23 +102,29 @@ export default {
       ],
     }
   },
+  methods: {
+    addToCart() {
+      this.$store.dispatch('addToCart', this.product)
+      this.cartMessage = 'Product added to your cart!'
+    },
+  },
 }
 </script>
 
 <style scoped>
 .product-detail-container {
-  max-width: 1100px;
+  max-width: 68.75rem;
 }
 
 .detail-card {
-  border: 1px solid #edf0ed;
-  border-radius: 20px;
+  border: 1px solid #edf0f4;
+  border-radius: 1.25rem;
   overflow: hidden;
 }
 
 .detail-image-wrapper {
-  padding: 28px;
-  background: #fafcf9;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: #f8fafc;
 }
 
 .detail-image {
@@ -134,57 +132,57 @@ export default {
 }
 
 .detail-content {
-  padding: 36px;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
 }
 
 .detail-title {
-  color: #25352b;
-  font-size: 32px;
+  color: #172554;
+  font-size: clamp(1.6rem, 3vw, 2rem);
   font-weight: 800;
   line-height: 1.3;
 }
 
 .detail-description {
-  margin-top: 18px;
-  color: #69766d;
-  font-size: 16px;
+  margin-top: 1.125rem;
+  color: #64748b;
+  font-size: 1rem;
   line-height: 1.9;
 }
 
 .detail-price {
-  margin-top: 24px;
-  color: #218653;
-  font-size: 30px;
+  margin-top: 1.5rem;
+  color: #0891b2;
+  font-size: clamp(1.6rem, 3vw, 1.875rem);
   font-weight: 800;
 }
 
 .stock-text {
-  margin-top: 8px;
-  color: #7b887e;
-  font-size: 14px;
+  margin-top: 0.5rem;
+  color: #64748b;
+  font-size: 0.875rem;
 }
 
 .category-chip {
-  background: #e9f5ed !important;
-  color: #287849 !important;
+  background: #dbeafe !important;
+  color: #1d4ed8 !important;
   font-weight: 700;
   text-transform: capitalize;
 }
 
 .stock-chip {
-  background: #e5f5eb !important;
-  color: #21834b !important;
+  background: #cffafe !important;
+  color: #0e7490 !important;
 }
 
 .out-stock-chip {
-  background: #fff0ef !important;
-  color: #c43d3d !important;
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
 }
 
 .detail-cart-button {
-  margin-top: 22px;
-  height: 50px !important;
-  border-radius: 11px;
+  margin-top: 1.375rem;
+  min-height: 3.125rem !important;
+  border-radius: 0.6875rem;
   background: #258653 !important;
   color: white !important;
   font-weight: 700;
@@ -197,18 +195,6 @@ export default {
 }
 
 @media (max-width: 600px) {
-  .detail-content {
-    padding: 24px;
-  }
-
-  .detail-title {
-    font-size: 25px;
-  }
-
-  .detail-image-wrapper {
-    padding: 16px;
-  }
-
   .detail-image {
     height: 260px !important;
   }

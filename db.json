@@ -92,6 +92,17 @@
     }
   ],
   "categories": [],
-  "users": [],
+  "users": [
+    {
+      "email": "test@example.com",
+      "password": "$2a$10$kZmcPCfMVCasCdRVvYE75eI5.D6Spi7wy6Q7AolvD/UbsDOaDQP02",
+      "id": 1
+    },
+    {
+      "email": "test2@example.com",
+      "password": "$2a$10$eB3Il58qHrDdmmq6C3DC7OLZ/s655Fvgq2.k05zfoK9CwzwahnySS",
+      "id": 2
+    }
+  ],
   "orders": []
 }

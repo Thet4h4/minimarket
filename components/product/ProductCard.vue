@@ -114,6 +114,20 @@ export default {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   container-type: inline-size;
 }
+@container (max-width: 280px) {
+  .product-title {
+    font-size: 0.9rem;
+    min-height: auto;
+  }
+
+  .product-price {
+    font-size: 1rem;
+  }
+
+  .cart-button {
+    font-size: 0.75rem;
+  }
+}
 
 .product-card:hover {
   transform: translateY(-4px);

@@ -26,7 +26,44 @@
         </v-badge>
       </v-btn>
 
-      <v-btn color="primary" outlined to="/login"> Login </v-btn>
+      <!-- Guest -->
+      <v-btn
+        v-if="!isAuthenticated"
+        color="primary"
+        depressed
+        rounded
+        class="auth-login-btn ml-3"
+        to="/login"
+      >
+        <v-icon left small>mdi-login</v-icon>
+        Login
+      </v-btn>
+
+      <!-- Authenticated User -->
+      <div v-else class="user-section ml-3">
+        <div class="user-info">
+          <v-avatar size="36" color="primary lighten-5">
+            <v-icon color="primary">mdi-account</v-icon>
+          </v-avatar>
+
+          <div class="user-details">
+            <span class="user-name">Welcome back</span>
+            <span class="user-email">{{ user.email }}</span>
+          </div>
+        </div>
+
+        <v-btn
+          color="error"
+          outlined
+          rounded
+          small
+          class="logout-btn"
+          @click="handleLogout"
+        >
+          <v-icon left small>mdi-logout</v-icon>
+          Logout
+        </v-btn>
+      </div>
     </v-app-bar>
 
     <v-navigation-drawer v-model="drawer" app temporary>
@@ -66,9 +103,24 @@ export default {
       drawer: false,
     }
   },
+
   computed: {
     cartCount() {
       return this.$store.getters.cartCount
+    },
+
+    isAuthenticated() {
+      return this.$store.getters.isAuthenticated
+    },
+
+    user() {
+      return this.$store.state.user
+    },
+  },
+
+  methods: {
+    handleLogout() {
+      this.$store.dispatch('logout')
     },
   },
 }
@@ -83,5 +135,88 @@ export default {
   font-size: 20px;
   font-weight: 700;
   text-decoration: none;
+}
+
+/* Login Button */
+.auth-login-btn {
+  text-transform: none;
+  letter-spacing: 0.3px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.auth-login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.2);
+}
+
+/* User Section */
+.user-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 12px 5px 6px;
+  background: #f5f7fb;
+  border: 1px solid #e8edf5;
+  border-radius: 30px;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.user-name {
+  font-size: 11px;
+  color: #78909c;
+  font-weight: 500;
+}
+
+.user-email {
+  font-size: 12px;
+  color: #263238;
+  font-weight: 700;
+}
+
+.logout-btn {
+  text-transform: none;
+  letter-spacing: 0.2px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.logout-btn:hover {
+  background: #ffebee;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+  .user-section {
+    gap: 6px;
+    margin-left: 4px !important;
+  }
+
+  .user-info {
+    padding-right: 8px;
+    gap: 5px;
+  }
+
+  .user-email {
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .logout-btn {
+    padding: 0 8px !important;
+  }
 }
 </style>

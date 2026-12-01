@@ -59,44 +59,44 @@
             <p>Find exactly what you are looking for.</p>
           </div>
 
-          <nuxt-link to="/products" class="view-all-link">
-            View All Products
+          <nuxt-link to="/coming-soon" outlined class="view-all-link">
+            View All Categories
             <v-icon small>mdi-arrow-right</v-icon>
           </nuxt-link>
         </div>
 
         <div class="categories-grid">
-          <div class="category-card">
+          <nuxt-link class="category-card" to="/coming-soon">
             <div class="category-icon electronics">
               <v-icon size="36">mdi-laptop</v-icon>
             </div>
             <h3>Electronics</h3>
             <p>Discover modern technology</p>
-          </div>
+          </nuxt-link>
 
-          <div class="category-card">
+          <nuxt-link class="category-card" to="/coming-soon">
             <div class="category-icon fashion">
               <v-icon size="36">mdi-tshirt-crew-outline</v-icon>
             </div>
             <h3>Fashion</h3>
             <p>Style for every day</p>
-          </div>
+          </nuxt-link>
 
-          <div class="category-card">
+          <nuxt-link class="category-card" to="/coming-soon">
             <div class="category-icon accessories">
               <v-icon size="36">mdi-watch</v-icon>
             </div>
             <h3>Accessories</h3>
             <p>Complete your look</p>
-          </div>
+          </nuxt-link>
 
-          <div class="category-card">
+          <nuxt-link class="category-card" to="/coming-soon">
             <div class="category-icon home">
               <v-icon size="36">mdi-home-outline</v-icon>
             </div>
             <h3>Home & Living</h3>
             <p>Make your space better</p>
-          </div>
+          </nuxt-link>
         </div>
       </v-container>
     </section>

@@ -93,9 +93,7 @@
             </strong>
           </div>
 
-          <v-btn block color="primary" large disabled>
-            Checkout (Coming Soon)
-          </v-btn>
+          <v-btn color="primary" to="/coming-soon" block> Checkout </v-btn>
 
           <v-btn block text to="/products" class="mt-2">
             Continue Shopping
@@ -120,6 +118,7 @@
 
 <script>
 export default {
+  middleware: 'auth',
   computed: {
     cart() {
       return this.$store.state.cart

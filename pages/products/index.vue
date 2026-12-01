@@ -61,12 +61,13 @@
 import { getProducts } from '@/api/products'
 
 export default {
-  async asyncData({ $axios, error }) {
+  async asyncData({ $axios, error, query }) {
     try {
       const products = await getProducts($axios)
 
       return {
         products,
+        selectedCategory: query.category || null,
       }
     } catch (err) {
       error({
@@ -79,7 +80,6 @@ export default {
   data() {
     return {
       search: '',
-      selectedCategory: null,
     }
   },
 
