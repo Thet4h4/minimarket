@@ -1,8 +1,8 @@
-const AUTH_STORAGE_KEY = 'minimarket-auth'
-
 export default ({ store }) => {
+  const authStorageKey = 'minimarket-auth'
+
   try {
-    const savedAuth = localStorage.getItem(AUTH_STORAGE_KEY)
+    const savedAuth = localStorage.getItem(authStorageKey)
 
     if (savedAuth) {
       const auth = JSON.parse(savedAuth)
@@ -13,23 +13,26 @@ export default ({ store }) => {
     }
   } catch (error) {
     console.error('Failed to restore authentication:', error)
-    localStorage.removeItem(AUTH_STORAGE_KEY)
+
+    try {
+      localStorage.removeItem(authStorageKey)
+    } catch (storageError) {
+      console.error('Failed to clear auth storage:', storageError)
+    }
   }
 
   store.subscribe((mutation, state) => {
     try {
       if (mutation.type === 'SET_AUTH') {
         localStorage.setItem(
-          AUTH_STORAGE_KEY,
+          authStorageKey,
           JSON.stringify({
             user: state.user,
             token: state.token,
           })
         )
-      }
-
-      if (mutation.type === 'CLEAR_AUTH') {
-        localStorage.removeItem(AUTH_STORAGE_KEY)
+      } else if (mutation.type === 'CLEAR_AUTH') {
+        localStorage.removeItem(authStorageKey)
       }
     } catch (error) {
       console.error('Failed to persist authentication:', error)

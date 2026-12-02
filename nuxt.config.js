@@ -25,11 +25,11 @@ export default {
 
   plugins: [
     {
-      src: '~/plugins/cart-persistence.js',
+      src: '~/plugins/auth-persistence.js',
       mode: 'client',
     },
     {
-      src: '~/plugins/auth-persistence.js',
+      src: '~/plugins/cart-persistence.js',
       mode: 'client',
     },
   ],

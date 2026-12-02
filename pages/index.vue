@@ -366,7 +366,6 @@ export default {
   }
 }
 
-/* categories */
 .categories-section {
   padding-block: clamp(3.5rem, 7vw, 6rem);
 }
@@ -470,8 +469,6 @@ export default {
   font-size: 0.875rem;
   line-height: 1.6;
 }
-
-/* Featured Products */
 .featured-section {
   padding-block: clamp(3.5rem, 7vw, 6rem);
   background: #ffffff;

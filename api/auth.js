@@ -1,5 +1,4 @@
 
-
 export const register = ($axios, userData) => {
   return $axios.$post('/register', userData)
 }

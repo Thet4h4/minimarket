@@ -26,7 +26,6 @@
         </v-badge>
       </v-btn>
 
-      <!-- Guest -->
       <v-btn
         v-if="!isAuthenticated"
         color="primary"
@@ -39,7 +38,6 @@
         Login
       </v-btn>
 
-      <!-- Authenticated User -->
       <div v-else class="user-section ml-3">
         <div class="user-info">
           <v-avatar size="36" color="primary lighten-5">
@@ -137,7 +135,6 @@ export default {
   text-decoration: none;
 }
 
-/* Login Button */
 .auth-login-btn {
   text-transform: none;
   letter-spacing: 0.3px;
@@ -150,7 +147,6 @@ export default {
   box-shadow: 0 4px 12px rgba(25, 118, 210, 0.2);
 }
 
-/* User Section */
 .user-section {
   display: flex;
   align-items: center;
