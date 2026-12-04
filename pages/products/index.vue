@@ -10,14 +10,13 @@
 
     <v-row class="mb-6">
       <v-col cols="12" md="8">
-        <v-text-field
+        <BaseInput
           v-model="search"
-          outlined
+          label="Search products..."
+          prepend-inner-icon="mdi-magnify"
           dense
           clearable
           hide-details
-          prepend-inner-icon="mdi-magnify"
-          label="Search products..."
         />
       </v-col>
 
