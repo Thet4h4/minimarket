@@ -1,35 +1,43 @@
 <template>
-  <v-text-field
-    outlined
-    :value="value"
-    :type="type"
-    :label="label"
-    :rules="rules"
-    :id="id"
-    :prepend-inner-icon="prependInnerIcon"
-    :append-icon="appendIcon"
-    :color="color"
-    :background-color="backgroundColor"
-    :readonly="readonly"
-    :disabled="disabled"
-    :width="width"
-    :height="height"
-    :maxlength="maxlength"
-    :dense="dense"
-    :filled="filled"
-    :solo="solo"
-    :rounded="rounded"
-    :placeholder="placeholder"
-    v-bind="$attrs"
-    v-on="$listeners"
-    class="base-input"
-    :class="$attrs.class"
-  />
+  <div class="base-input">
+    <BaseLabel v-if="label" :label="label" :required="required" />
+
+    <v-text-field
+      :id="id"
+      :value="value"
+      :type="type"
+      :label="label"
+      :rules="rules"
+      :prepend-inner-icon="prependInnerIcon"
+      :append-icon="appendIcon"
+      :color="color"
+      :background-color="backgroundColor"
+      :readonly="readonly"
+      :disabled="disabled"
+      :width="width"
+      :height="height"
+      :maxlength="maxlength"
+      :dense="dense"
+      :filled="filled"
+      :solo="solo"
+      :rounded="rounded"
+      :placeholder="placeholder"
+      :class="customClass"
+      outlined
+      v-bind="$attrs"
+      v-on="$listeners"
+    />
+  </div>
 </template>
 
 <script>
+import BaseLabel from './BaseLabel.vue'
 export default {
   name: 'BaseInput',
+
+  comments: {
+    BaseLabel,
+  },
 
   inheritAttrs: false,
 
@@ -74,6 +82,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    required: {
+      type: Boolean,
+      default: false,
+    },
     disabled: {
       type: Boolean,
       default: false,
@@ -110,8 +122,16 @@ export default {
       type: String,
       default: '',
     },
+    customClass: {
+      type: Array,
+      default: () => {},
+    },
   },
 }
 </script>
 
-<style></style>
+<style>
+.base-input {
+  width: 100%;
+}
+</style>

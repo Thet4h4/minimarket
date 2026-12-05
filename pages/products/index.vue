@@ -3,9 +3,7 @@
     <div class="mb-8">
       <h1 class="text-h4 font-weight-bold">Our Products</h1>
 
-      <p class="grey--text mt-2">
-        Discover our latest products and find what you need.
-      </p>
+      <p class="grey--text mt-2">Discover our latest products and find what you need.</p>
     </div>
 
     <v-row class="mb-6">
@@ -21,27 +19,20 @@
       </v-col>
 
       <v-col cols="12" md="4">
-        <v-select
+        <BaseSelect
           v-model="selectedCategory"
           :items="categories"
+          hide-details
           outlined
           dense
           clearable
-          hide-details
           label="Filter by category"
         />
       </v-col>
     </v-row>
 
     <v-row v-if="filteredProducts.length">
-      <v-col
-        v-for="product in filteredProducts"
-        :key="product.id"
-        cols="12"
-        sm="6"
-        md="4"
-        lg="3"
-      >
+      <v-col v-for="product in filteredProducts" :key="product.id" cols="12" sm="6" md="4" lg="3">
         <ProductCard :product="product" />
       </v-col>
     </v-row>
@@ -93,8 +84,7 @@ export default {
           .toLowerCase()
           .includes((this.search || '').toLowerCase())
 
-        const matchesCategory =
-          !this.selectedCategory || product.category === this.selectedCategory
+        const matchesCategory = !this.selectedCategory || product.category === this.selectedCategory
 
         return matchesSearch && matchesCategory
       })
