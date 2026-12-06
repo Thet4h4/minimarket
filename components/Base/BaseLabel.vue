@@ -1,5 +1,5 @@
 <template>
-  <label class="d-block mb-2 font-weight-medium text-body-2 black--text">
+  <label :for="forId" class="d-block mb-2 font-weight-medium text-body-2 black--text">
     {{ label }}
 
     <span v-if="required" class="grey--text">*</span>
