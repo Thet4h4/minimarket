@@ -1,6 +1,6 @@
 <template>
   <div class="base-input">
-    <BaseLabel v-if="label" :label="label" />
+    <BaseLabel v-if="label" :label="label" :for-id="id" />
     <v-select
       :value="value"
       :items="items"
@@ -33,7 +33,7 @@ import BaseLabel from './BaseLabel.vue'
 export default {
   name: 'BaseSelect',
 
-  comments: {
+  components: {
     BaseLabel,
   },
 

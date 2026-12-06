@@ -1,8 +1,8 @@
 <template>
-  <label class="base-label">
+  <label class="d-block mb-2 font-weight-medium text-body-2 black--text">
     {{ label }}
 
-    <span v-if="required" class="required">*</span>
+    <span v-if="required" class="grey--text">*</span>
   </label>
 </template>
 
@@ -15,7 +15,10 @@ export default {
       type: String,
       required: true,
     },
-
+    forId: {
+      type: String,
+      default: null,
+    },
     required: {
       type: Boolean,
       default: false,
@@ -24,17 +27,4 @@ export default {
 }
 </script>
 
-<style scoped>
-.base-label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.required {
-  color: #ef4444;
-  margin-left: 3px;
-}
-</style>
+<style scoped></style>

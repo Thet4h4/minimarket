@@ -1,12 +1,11 @@
 <template>
   <div class="base-input">
-    <BaseLabel v-if="label" :label="label" :required="required" />
+    <BaseLabel v-if="label" :label="label" :for-id="id" :required="required" />
 
     <v-text-field
       :id="id"
       :value="value"
       :type="type"
-      :label="label"
       :rules="rules"
       :prepend-inner-icon="prependInnerIcon"
       :append-icon="appendIcon"
@@ -35,7 +34,7 @@ import BaseLabel from './BaseLabel.vue'
 export default {
   name: 'BaseInput',
 
-  comments: {
+  components: {
     BaseLabel,
   },
 
@@ -124,7 +123,7 @@ export default {
     },
     customClass: {
       type: Array,
-      default: () => {},
+      default: () => [],
     },
   },
 }

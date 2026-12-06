@@ -2,6 +2,11 @@ export default {
   ssr: true,
   target: 'server',
 
+  server: {
+    port: 3000,
+    host: '127.0.0.1',
+  },
+
   head: {
     title: 'MiniMarket',
     htmlAttrs: {

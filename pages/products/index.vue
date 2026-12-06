@@ -19,14 +19,15 @@
       </v-col>
 
       <v-col cols="12" md="4">
-        <BaseSelect
-          v-model="selectedCategory"
+        <BaseAutoComplete
+          v-model="selectedCategories"
           :items="categories"
-          hide-details
-          outlined
-          dense
-          clearable
           label="Filter by category"
+          multiple
+          chips
+          clearable
+          dense
+          hide-details
         />
       </v-col>
     </v-row>
@@ -57,7 +58,7 @@ export default {
 
       return {
         products,
-        selectedCategory: query.category || null,
+        selectedCategories: query.category ? [query.category] : [],
       }
     } catch (err) {
       error({
@@ -84,7 +85,8 @@ export default {
           .toLowerCase()
           .includes((this.search || '').toLowerCase())
 
-        const matchesCategory = !this.selectedCategory || product.category === this.selectedCategory
+        const matchesCategory =
+          this.selectedCategories.length === 0 || this.selectedCategories.includes(product.category)
 
         return matchesSearch && matchesCategory
       })

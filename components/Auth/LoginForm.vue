@@ -4,9 +4,7 @@
       <v-col cols="12" sm="9" md="6" lg="4">
         <v-card class="pa-6" rounded="lg" elevation="2">
           <div class="text-center mb-6">
-            <v-icon color="primary" size="48">
-              mdi-account-circle-outline
-            </v-icon>
+            <v-icon color="primary" size="48"> mdi-account-circle-outline </v-icon>
 
             <h1 class="text-h5 font-weight-bold mt-3">Welcome Back</h1>
 
@@ -20,6 +18,7 @@
               type="email"
               prepend-inner-icon="mdi-email-outline"
               :rules="emailRules"
+              :required="true"
             />
 
             <BaseInput
@@ -29,6 +28,7 @@
               prepend-inner-icon="mdi-lock-outline"
               :append-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
               :rules="passwordRules"
+              :required="true"
               @click:append="showPassword = !showPassword"
             />
 
@@ -74,9 +74,7 @@ export default {
 
       emailRules: [
         (value) => !!value || 'Email is required',
-        (value) =>
-          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ||
-          'Enter a valid email address',
+        (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || 'Enter a valid email address',
       ],
 
       passwordRules: [(value) => !!value || 'Password is required'],
@@ -100,8 +98,7 @@ export default {
 
         this.$router.push('/')
       } catch (error) {
-        this.errorMessage =
-          error.response?.data?.message || 'Email or password is incorrect.'
+        this.errorMessage = error.response?.data?.message || 'Email or password is incorrect.'
       } finally {
         this.loading = false
       }
