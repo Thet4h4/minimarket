@@ -13,22 +13,28 @@
 
           <v-form ref="loginForm" @submit.prevent="handleLogin">
             <BaseInput
+              id="login-email"
               v-model="email"
               label="Email"
               type="email"
+              autocomplete="email"
               prepend-inner-icon="mdi-email-outline"
               :rules="emailRules"
-              :required="true"
+              :disabled="loading"
+              required
             />
 
             <BaseInput
+              id="login-password"
               v-model="password"
               label="Password"
               :type="showPassword ? 'text' : 'password'"
+              autocomplete="current-password"
               prepend-inner-icon="mdi-lock-outline"
               :append-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
               :rules="passwordRules"
-              :required="true"
+              :disabled="loading"
+              required
               @click:append="showPassword = !showPassword"
             />
 

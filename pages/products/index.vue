@@ -9,8 +9,10 @@
     <v-row class="mb-6">
       <v-col cols="12" md="8">
         <BaseInput
+          id="product-search"
           v-model="search"
-          label="Search products..."
+          label="Search products"
+          placeholder="Enter product name..."
           prepend-inner-icon="mdi-magnify"
           dense
           clearable
@@ -20,9 +22,11 @@
 
       <v-col cols="12" md="4">
         <BaseAutoComplete
+          id="product-categories"
           v-model="selectedCategories"
           :items="categories"
           label="Filter by category"
+          placeholder="Select categories..."
           multiple
           chips
           clearable
@@ -80,10 +84,10 @@ export default {
     },
 
     filteredProducts() {
+      const search = (this.search || '').trim().toLowerCase()
+
       return this.products.filter((product) => {
-        const matchesSearch = product.title
-          .toLowerCase()
-          .includes((this.search || '').toLowerCase())
+        const matchesSearch = product.title.toLowerCase().includes(search)
 
         const matchesCategory =
           this.selectedCategories.length === 0 || this.selectedCategories.includes(product.category)
