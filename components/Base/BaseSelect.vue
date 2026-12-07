@@ -1,35 +1,40 @@
 <template>
-  <div class="base-input">
-    <BaseLabel v-if="label" :label="label" :for-id="id" />
+  <div class="base-select">
+    <BaseLabel v-if="label" :label="label" :for-id="id" :required="required" />
+
     <v-select
+      v-bind="$attrs"
+      :id="id"
       :value="value"
       :items="items"
-      :label="label"
-      :placeholder="placeholder"
       :item-text="itemText"
       :item-value="itemValue"
+      :placeholder="placeholder"
+      :required="required"
       :rules="rules"
-      :multiple="multiple"
-      :clearable="clearable"
+      :error-messages="errorMessages"
       :disabled="disabled"
       :readonly="readonly"
-      :loading="loading"
+      :clearable="clearable"
+      :outlined="isOutlined"
+      :filled="filled"
+      :solo="solo"
       :dense="dense"
-      :outlined="outlined"
-      :chips="chips"
-      :return-object="returnObject"
-      :hide-details="hideDetails"
+      :color="color"
       :prepend-inner-icon="prependInnerIcon"
       :append-icon="appendIcon"
-      v-bind="$attrs"
+      :hide-details="hideDetails"
+      :multiple="multiple"
+      :chips="chips"
+      :return-object="returnObject"
       v-on="$listeners"
-    >
-    </v-select>
+    />
   </div>
 </template>
 
 <script>
 import BaseLabel from './BaseLabel.vue'
+
 export default {
   name: 'BaseSelect',
 
@@ -41,105 +46,113 @@ export default {
 
   props: {
     value: {
-      type: [String, Number, Array, Object],
+      type: [String, Number, Array, Object, Boolean],
       default: null,
     },
-
-    items: {
-      type: Array,
-      default: () => [],
+    id: {
+      type: String,
+      default: undefined,
     },
-
     label: {
       type: String,
       default: '',
     },
-
-    placeholder: {
-      type: String,
-      default: '',
+    items: {
+      type: Array,
+      default: () => [],
     },
-
     itemText: {
       type: String,
       default: 'text',
     },
-
     itemValue: {
       type: String,
       default: 'value',
     },
-
+    placeholder: {
+      type: String,
+      default: '',
+    },
+    required: {
+      type: Boolean,
+      default: false,
+    },
     rules: {
       type: Array,
       default: () => [],
     },
-
-    multiple: {
-      type: Boolean,
-      default: false,
+    errorMessages: {
+      type: [String, Array],
+      default: () => [],
     },
-
-    clearable: {
-      type: Boolean,
-      default: false,
-    },
-
     disabled: {
       type: Boolean,
       default: false,
     },
-
     readonly: {
       type: Boolean,
       default: false,
     },
-
-    loading: {
+    clearable: {
       type: Boolean,
       default: false,
     },
-
-    dense: {
-      type: Boolean,
-      default: false,
-    },
-
     outlined: {
       type: Boolean,
       default: true,
     },
-
-    chips: {
+    filled: {
       type: Boolean,
       default: false,
     },
-
-    returnObject: {
+    solo: {
       type: Boolean,
       default: false,
     },
-
-    hideDetails: {
-      type: [Boolean, String],
+    dense: {
+      type: Boolean,
       default: false,
     },
-
+    color: {
+      type: String,
+      default: undefined,
+    },
     prependInnerIcon: {
       type: String,
       default: undefined,
     },
-
     appendIcon: {
       type: String,
       default: undefined,
+    },
+    hideDetails: {
+      type: [Boolean, String],
+      default: false,
+    },
+    multiple: {
+      type: Boolean,
+      default: false,
+    },
+    chips: {
+      type: Boolean,
+      default: false,
+    },
+    returnObject: {
+      type: Boolean,
+      default: false,
+    },
+  },
+
+  computed: {
+    isOutlined() {
+      return this.outlined && !this.filled && !this.solo
     },
   },
 }
 </script>
 
-<style>
-.base-input {
+<style scoped>
+.base-select {
   width: 100%;
 }
 </style>

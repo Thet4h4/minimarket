@@ -22,9 +22,11 @@
 
       <v-col cols="12" md="4">
         <BaseAutoComplete
+          id="product-categories"
           v-model="selectedCategories"
           :items="categories"
           label="Filter by category"
+          placeholder="Select categories..."
           multiple
           chips
           clearable
