@@ -67,6 +67,7 @@
 </template>
 
 <script>
+import { required, email, minLength } from '~/utils/validations.js'
 export default {
   name: 'LoginForm',
 
@@ -78,12 +79,9 @@ export default {
       loading: false,
       errorMessage: '',
 
-      emailRules: [
-        (value) => !!value || 'Email is required',
-        (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || 'Enter a valid email address',
-      ],
+      emailRules: [required('Email is required'), email()],
 
-      passwordRules: [(value) => !!value || 'Password is required'],
+      passwordRules: [required('Password is required'), minLength(6)],
     }
   },
 
