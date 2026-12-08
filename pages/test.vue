@@ -131,19 +131,14 @@ export default {
       selected_category: null,
       selected_categories: [],
       price: null,
-
-      categories: [
-        { id: 1, name: 'Electronics' },
-        { id: 2, name: 'Clothing' },
-        { id: 3, name: 'Furniture' },
-        { id: 4, name: 'Jewelry' },
-        { id: 5, name: 'Books' },
-        { id: 6, name: 'Sports' },
-      ],
     }
   },
 
   computed: {
+    categories() {
+      return this.$store.state.lookups.categories
+    },
+
     formState() {
       return {
         username: this.username,

@@ -199,8 +199,6 @@ export default {
       show_password: false,
       show_confirm_password: false,
 
-      cities: ['Tehran', 'Mashhad', 'Isfahan', 'Shiraz', 'Tabriz', 'Karaj', 'Rasht', 'Yazd'],
-
       required_rules: [rules.required],
       email_rules: [rules.required, rules.email],
       phone_rules: [rules.required, rules.phone],
@@ -209,8 +207,10 @@ export default {
       postal_code_rules: [rules.required, rules.postalCode],
     }
   },
-
   computed: {
+    cities() {
+      return this.$store.state.lookups.cities
+    },
     confirmPasswordRules() {
       return [this.$rules.required, this.$rules.passwordMatch(this.form.password)]
     },
