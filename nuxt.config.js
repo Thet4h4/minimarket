@@ -37,6 +37,7 @@ export default {
       src: '~/plugins/cart-persistence.js',
       mode: 'client',
     },
+    '~/plugins/helper.js',
   ],
 
   buildModules: ['@nuxtjs/vuetify', '@nuxtjs/eslint-module'],
