@@ -14,7 +14,7 @@
             v-model="form.firstName"
             label="First name"
             autocomplete="given-name"
-            :rules="[rules.required]"
+            :rules="requiredRules"
             required
             dense
           />
@@ -26,7 +26,7 @@
             v-model="form.lastName"
             label="Last name"
             autocomplete="family-name"
-            :rules="[rules.required]"
+            :rules="requiredRules"
             required
             dense
           />
@@ -39,7 +39,7 @@
             label="Phone number"
             type="tel"
             autocomplete="tel"
-            :rules="[rules.required]"
+            :rules="phoneRules"
             required
             dense
           />
@@ -57,7 +57,7 @@
             v-model="form.username"
             label="Username"
             autocomplete="username"
-            :rules="[rules.required, rules.username]"
+            :rules="usernameRules"
             required
             dense
           />
@@ -70,7 +70,7 @@
             label="Email"
             type="email"
             autocomplete="email"
-            :rules="[rules.required, rules.email]"
+            :rules="emailRules"
             required
             dense
           />
@@ -84,7 +84,7 @@
             :type="showPassword ? 'text' : 'password'"
             :append-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
             autocomplete="new-password"
-            :rules="[rules.required, rules.password]"
+            :rules="passwordRules"
             required
             dense
             @click:append="showPassword = !showPassword"
@@ -99,7 +99,7 @@
             :type="showConfirmPassword ? 'text' : 'password'"
             :append-icon="showConfirmPassword ? 'mdi-eye-off' : 'mdi-eye'"
             autocomplete="new-password"
-            :rules="[rules.required]"
+            :rules="confirmPasswordRules"
             required
             dense
             @click:append="showConfirmPassword = !showConfirmPassword"
@@ -119,7 +119,7 @@
             label="City"
             placeholder="Select city"
             :items="cities"
-            :rules="[rules.required]"
+            :rules="requiredRules"
             required
             clearable
             dense
@@ -131,7 +131,7 @@
             id="register-street"
             v-model="form.address.street"
             label="Street"
-            :rules="[rules.required]"
+            :rules="requiredRules"
             required
             dense
           />
@@ -142,7 +142,7 @@
             id="register-building-number"
             v-model="form.address.number"
             label="Building number"
-            :rules="[rules.required]"
+            :rules="requiredRules"
             required
             dense
           />
@@ -155,7 +155,7 @@
             label="Postal code"
             autocomplete="postal-code"
             inputmode="numeric"
-            :rules="[rules.required]"
+            :rules="postalCodeRules"
             required
             dense
           />
@@ -177,7 +177,7 @@ export default {
   name: 'RegisterForm',
 
   data() {
-    const rules = this.$rules()
+    const rules = this.$rules
 
     return {
       form: {
@@ -201,28 +201,19 @@ export default {
 
       cities: ['Tehran', 'Mashhad', 'Isfahan', 'Shiraz', 'Tabriz', 'Karaj', 'Rasht', 'Yazd'],
 
-      requiredRules: rules.filter((item) => item.name === 'required').map((item) => item.rule),
-
-      emailRules: rules
-        .filter((item) => ['required', 'email'].includes(item.name))
-        .map((item) => item.rule),
-
-      phoneRules: rules
-        .filter((item) => ['required', 'phone'].includes(item.name))
-        .map((item) => item.rule),
-
-      usernameRules: rules
-        .filter((item) => ['required', 'username'].includes(item.name))
-        .map((item) => item.rule),
-
-      passwordRules: rules
-        .filter((item) => ['required', 'password'].includes(item.name))
-        .map((item) => item.rule),
-
-      postalCodeRules: rules
-        .filter((item) => ['required', 'postalCode'].includes(item.name))
-        .map((item) => item.rule),
+      requiredRules: [rules.required],
+      emailRules: [rules.required, rules.email],
+      phoneRules: [rules.required, rules.phone],
+      usernameRules: [rules.required, rules.username],
+      passwordRules: [rules.required, rules.password],
+      postalCodeRules: [rules.required, rules.postalCode],
     }
+  },
+
+  computed: {
+    confirmPasswordRules() {
+      return [this.$rules.required, this.$rules.passwordMatch(this.form.password)]
+    },
   },
 
   methods: {
@@ -232,14 +223,6 @@ export default {
       if (!isValid) return
 
       console.log('Registration form is valid')
-    },
-  },
-
-  computed: {
-    confirmPasswordRules() {
-      const passwordMatch = this.$rules().find((item) => item.name === 'passwordMatch').rule
-
-      return [...this.requiredRules, passwordMatch(this.form.password)]
     },
   },
 }

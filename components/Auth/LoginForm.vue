@@ -71,21 +71,17 @@ export default {
   name: 'LoginForm',
 
   data() {
-    const rules = this.$rules()
+    const rules = this.$rules
 
     return {
       email: '',
       password: '',
       showPassword: false,
       loading: false,
+      errorMessage: '',
 
-      emailRules: rules
-        .filter((item) => ['required', 'email'].includes(item.name))
-        .map((item) => item.rule),
-
-      passwordRules: rules
-        .filter((item) => ['required', 'password'].includes(item.name))
-        .map((item) => item.rule),
+      emailRules: [rules.required, rules.email],
+      passwordRules: [rules.required, rules.password],
     }
   },
 
