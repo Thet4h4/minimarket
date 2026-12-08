@@ -67,11 +67,12 @@
 </template>
 
 <script>
-import { required, email, minLength } from '~/utils/validations.js'
 export default {
   name: 'LoginForm',
 
   data() {
+    const rules = this.$rules
+
     return {
       email: '',
       password: '',
@@ -79,9 +80,8 @@ export default {
       loading: false,
       errorMessage: '',
 
-      emailRules: [required('Email is required'), email()],
-
-      passwordRules: [required('Password is required'), minLength(6)],
+      emailRules: [rules.required, rules.email],
+      passwordRules: [rules.required, rules.password],
     }
   },
 
