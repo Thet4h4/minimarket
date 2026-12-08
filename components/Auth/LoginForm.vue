@@ -19,7 +19,7 @@
               type="email"
               autocomplete="email"
               prepend-inner-icon="mdi-email-outline"
-              :rules="emailRules"
+              :rules="email_rules"
               :disabled="loading"
               required
             />
@@ -28,18 +28,18 @@
               id="login-password"
               v-model="password"
               label="Password"
-              :type="showPassword ? 'text' : 'password'"
+              :type="show_password ? 'text' : 'password'"
               autocomplete="current-password"
               prepend-inner-icon="mdi-lock-outline"
-              :append-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
-              :rules="passwordRules"
+              :append-icon="show_password ? 'mdi-eye-off' : 'mdi-eye'"
+              :rules="password_rules"
               :disabled="loading"
               required
-              @click:append="showPassword = !showPassword"
+              @click:append="show_password = !show_password"
             />
 
-            <v-alert v-if="errorMessage" type="error" dense text class="mt-2">
-              {{ errorMessage }}
+            <v-alert v-if="error_message" type="error" dense text class="mt-2">
+              {{ error_message }}
             </v-alert>
 
             <v-btn
@@ -76,12 +76,12 @@ export default {
     return {
       email: '',
       password: '',
-      showPassword: false,
+      show_password: false,
       loading: false,
-      errorMessage: '',
+      error_message: '',
 
-      emailRules: [rules.required, rules.email],
-      passwordRules: [rules.required, rules.password],
+      email_rules: [rules.required, rules.email],
+      password_rules: [rules.required, rules.password],
     }
   },
 
@@ -92,7 +92,7 @@ export default {
       if (!isValid) return
 
       this.loading = true
-      this.errorMessage = ''
+      this.error_message = ''
 
       try {
         await this.$store.dispatch('login', {
@@ -102,7 +102,7 @@ export default {
 
         this.$router.push('/')
       } catch (error) {
-        this.errorMessage = error.response?.data?.message || 'Email or password is incorrect.'
+        this.error_message = error.response?.data?.message || 'Email or password is incorrect.'
       } finally {
         this.loading = false
       }

@@ -34,7 +34,7 @@
 
           <BaseSelect
             id="test-select"
-            v-model="selectedCategory"
+            v-model="selected_category"
             label="Category"
             placeholder="Select a category"
             :items="categories"
@@ -45,8 +45,8 @@
           />
 
           <div class="model-inspector">
-            <pre>Value: {{ JSON.stringify(selectedCategory) }}</pre>
-            <pre>Type: {{ typeof selectedCategory }}</pre>
+            <pre>Value: {{ JSON.stringify(selected_category) }}</pre>
+            <pre>Type: {{ typeof selected_category }}</pre>
           </div>
         </v-card>
       </v-col>
@@ -57,7 +57,7 @@
 
           <BaseAutoComplete
             id="test-autocomplete"
-            v-model="selectedCategories"
+            v-model="selected_categories"
             label="Categories"
             placeholder="Search categories"
             :items="categories"
@@ -71,9 +71,9 @@
           />
 
           <div class="model-inspector">
-            <pre>Value: {{ JSON.stringify(selectedCategories) }}</pre>
+            <pre>Value: {{ JSON.stringify(selected_categories) }}</pre>
             <pre>
-Type: {{ Array.isArray(selectedCategories) ? 'Array' : typeof selectedCategories }}</pre
+Type: {{ Array.isArray(selected_categories) ? 'Array' : typeof selected_categories }}</pre
             >
           </div>
         </v-card>
@@ -128,8 +128,8 @@ export default {
   data() {
     return {
       username: '',
-      selectedCategory: null,
-      selectedCategories: [],
+      selected_category: null,
+      selected_categories: [],
       price: null,
 
       categories: [
@@ -147,8 +147,8 @@ export default {
     formState() {
       return {
         username: this.username,
-        selectedCategory: this.selectedCategory,
-        selectedCategories: this.selectedCategories,
+        selected_category: this.selected_category,
+        selected_categories: this.selected_categories,
         price: this.price,
       }
     },
@@ -157,8 +157,8 @@ export default {
   methods: {
     resetFields() {
       this.username = ''
-      this.selectedCategory = null
-      this.selectedCategories = []
+      this.selected_category = null
+      this.selected_categories = []
       this.price = null
     },
   },

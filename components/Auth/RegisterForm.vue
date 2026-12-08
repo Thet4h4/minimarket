@@ -4,17 +4,17 @@
 
     <p class="grey--text mb-6">Join MiniMarket and start shopping</p>
 
-    <v-form ref="form" @submit.prevent="handleRegister">
+    <v-form ref="registerForm" @submit.prevent="handleRegister">
       <h2 class="text-subtitle-1 font-weight-bold mb-4">Personal Information</h2>
 
       <v-row>
         <v-col cols="12" sm="6">
           <BaseInput
             id="register-first-name"
-            v-model="form.firstName"
+            v-model="form.first_name"
             label="First name"
             autocomplete="given-name"
-            :rules="requiredRules"
+            :rules="required_rules"
             required
             dense
           />
@@ -23,10 +23,10 @@
         <v-col cols="12" sm="6">
           <BaseInput
             id="register-last-name"
-            v-model="form.lastName"
+            v-model="form.last_name"
             label="Last name"
             autocomplete="family-name"
-            :rules="requiredRules"
+            :rules="required_rules"
             required
             dense
           />
@@ -39,7 +39,7 @@
             label="Phone number"
             type="tel"
             autocomplete="tel"
-            :rules="phoneRules"
+            :rules="phone_rules"
             required
             dense
           />
@@ -57,7 +57,7 @@
             v-model="form.username"
             label="Username"
             autocomplete="username"
-            :rules="usernameRules"
+            :rules="username_rules"
             required
             dense
           />
@@ -70,7 +70,7 @@
             label="Email"
             type="email"
             autocomplete="email"
-            :rules="emailRules"
+            :rules="email_rules"
             required
             dense
           />
@@ -81,28 +81,28 @@
             id="register-password"
             v-model="form.password"
             label="Password"
-            :type="showPassword ? 'text' : 'password'"
-            :append-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
+            :type="show_password ? 'text' : 'password'"
+            :append-icon="show_password ? 'mdi-eye-off' : 'mdi-eye'"
             autocomplete="new-password"
-            :rules="passwordRules"
+            :rules="password_rules"
             required
             dense
-            @click:append="showPassword = !showPassword"
+            @click:append="show_password = !show_password"
           />
         </v-col>
 
         <v-col cols="12" sm="6">
           <BaseInput
             id="register-confirm-password"
-            v-model="form.confirmPassword"
+            v-model="form.confirm_password"
             label="Confirm password"
-            :type="showConfirmPassword ? 'text' : 'password'"
-            :append-icon="showConfirmPassword ? 'mdi-eye-off' : 'mdi-eye'"
+            :type="show_confirm_password ? 'text' : 'password'"
+            :append-icon="show_confirm_password ? 'mdi-eye-off' : 'mdi-eye'"
             autocomplete="new-password"
             :rules="confirmPasswordRules"
             required
             dense
-            @click:append="showConfirmPassword = !showConfirmPassword"
+            @click:append="show_confirm_password = !show_confirm_password"
           />
         </v-col>
       </v-row>
@@ -119,7 +119,7 @@
             label="City"
             placeholder="Select city"
             :items="cities"
-            :rules="requiredRules"
+            :rules="required_rules"
             required
             clearable
             dense
@@ -131,7 +131,7 @@
             id="register-street"
             v-model="form.address.street"
             label="Street"
-            :rules="requiredRules"
+            :rules="required_rules"
             required
             dense
           />
@@ -142,7 +142,7 @@
             id="register-building-number"
             v-model="form.address.number"
             label="Building number"
-            :rules="requiredRules"
+            :rules="required_rules"
             required
             dense
           />
@@ -151,11 +151,11 @@
         <v-col cols="12" sm="6">
           <BaseInput
             id="register-postal-code"
-            v-model="form.address.postalCode"
+            v-model="form.address.postal_code"
             label="Postal code"
             autocomplete="postal-code"
             inputmode="numeric"
-            :rules="postalCodeRules"
+            :rules="postal_code_rules"
             required
             dense
           />
@@ -181,32 +181,32 @@ export default {
 
     return {
       form: {
-        firstName: '',
-        lastName: '',
+        first_name: '',
+        last_name: '',
         phone: '',
         username: '',
         email: '',
         password: '',
-        confirmPassword: '',
+        confirm_password: '',
         address: {
           city: null,
           street: '',
           number: '',
-          postalCode: '',
+          postal_code: '',
         },
       },
 
-      showPassword: false,
-      showConfirmPassword: false,
+      show_password: false,
+      show_confirm_password: false,
 
       cities: ['Tehran', 'Mashhad', 'Isfahan', 'Shiraz', 'Tabriz', 'Karaj', 'Rasht', 'Yazd'],
 
-      requiredRules: [rules.required],
-      emailRules: [rules.required, rules.email],
-      phoneRules: [rules.required, rules.phone],
-      usernameRules: [rules.required, rules.username],
-      passwordRules: [rules.required, rules.password],
-      postalCodeRules: [rules.required, rules.postalCode],
+      required_rules: [rules.required],
+      email_rules: [rules.required, rules.email],
+      phone_rules: [rules.required, rules.phone],
+      username_rules: [rules.required, rules.username],
+      password_rules: [rules.required, rules.password],
+      postal_code_rules: [rules.required, rules.postalCode],
     }
   },
 
@@ -218,7 +218,7 @@ export default {
 
   methods: {
     handleRegister() {
-      const isValid = this.$refs.form.validate()
+      const isValid = this.$refs.registerForm.validate()
 
       if (!isValid) return
 
