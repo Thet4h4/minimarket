@@ -157,6 +157,23 @@ export default {
       this.price = null
     },
   },
+  async mounted() {
+    try {
+      const response = await this.$api.get('/products', {
+        params: {
+          page: 1,
+          limit: 10,
+        },
+      })
+
+      console.log('Status:', response.status)
+      console.log('Products:', response.data.data)
+      console.log('Pagination:', response.data.pagination)
+      console.log('Metadata:', response.data.meta)
+    } catch (error) {
+      console.error('API request failed:', error.message)
+    }
+  },
 }
 </script>
 
