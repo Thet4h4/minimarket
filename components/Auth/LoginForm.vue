@@ -19,7 +19,7 @@
               type="email"
               autocomplete="email"
               prepend-inner-icon="mdi-email-outline"
-              :rules="email_rules"
+              rules="email"
               :disabled="loading"
               required
             />
@@ -32,7 +32,7 @@
               autocomplete="current-password"
               prepend-inner-icon="mdi-lock-outline"
               :append-icon="show_password ? 'mdi-eye-off' : 'mdi-eye'"
-              :rules="password_rules"
+              rules="password"
               :disabled="loading"
               required
               @click:append="show_password = !show_password"
@@ -71,17 +71,12 @@ export default {
   name: 'LoginForm',
 
   data() {
-    const rules = this.$rules
-
     return {
       email: '',
       password: '',
       show_password: false,
       loading: false,
       error_message: '',
-
-      email_rules: [rules.required, rules.email],
-      password_rules: [rules.required, rules.password],
     }
   },
 

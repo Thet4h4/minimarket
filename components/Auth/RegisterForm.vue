@@ -14,7 +14,7 @@
             v-model="form.first_name"
             label="First name"
             autocomplete="given-name"
-            :rules="required_rules"
+            rules="required"
             required
             dense
           />
@@ -26,7 +26,7 @@
             v-model="form.last_name"
             label="Last name"
             autocomplete="family-name"
-            :rules="required_rules"
+            rules="required"
             required
             dense
           />
@@ -39,7 +39,7 @@
             label="Phone number"
             type="tel"
             autocomplete="tel"
-            :rules="phone_rules"
+            rules="phone"
             required
             dense
           />
@@ -57,7 +57,7 @@
             v-model="form.username"
             label="Username"
             autocomplete="username"
-            :rules="username_rules"
+            rules="username"
             required
             dense
           />
@@ -70,7 +70,7 @@
             label="Email"
             type="email"
             autocomplete="email"
-            :rules="email_rules"
+            rules="email"
             required
             dense
           />
@@ -84,7 +84,7 @@
             :type="show_password ? 'text' : 'password'"
             :append-icon="show_password ? 'mdi-eye-off' : 'mdi-eye'"
             autocomplete="new-password"
-            :rules="password_rules"
+            rules="password"
             required
             dense
             @click:append="show_password = !show_password"
@@ -119,7 +119,7 @@
             label="City"
             placeholder="Select city"
             :items="cities"
-            :rules="required_rules"
+            rules="required"
             required
             clearable
             dense
@@ -131,7 +131,7 @@
             id="register-street"
             v-model="form.address.street"
             label="Street"
-            :rules="required_rules"
+            rules="required"
             required
             dense
           />
@@ -142,7 +142,7 @@
             id="register-building-number"
             v-model="form.address.number"
             label="Building number"
-            :rules="required_rules"
+            rules="required"
             required
             dense
           />
@@ -155,7 +155,7 @@
             label="Postal code"
             autocomplete="postal-code"
             inputmode="numeric"
-            :rules="postal_code_rules"
+            rules="postalCode"
             required
             dense
           />
@@ -177,8 +177,6 @@ export default {
   name: 'RegisterForm',
 
   data() {
-    const rules = this.$rules
-
     return {
       form: {
         first_name: '',
@@ -198,13 +196,6 @@ export default {
 
       show_password: false,
       show_confirm_password: false,
-
-      required_rules: [rules.required],
-      email_rules: [rules.required, rules.email],
-      phone_rules: [rules.required, rules.phone],
-      username_rules: [rules.required, rules.username],
-      password_rules: [rules.required, rules.password],
-      postal_code_rules: [rules.required, rules.postalCode],
     }
   },
   computed: {

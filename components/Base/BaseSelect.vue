@@ -11,7 +11,7 @@
       :item-value="itemValue"
       :placeholder="placeholder"
       :required="required"
-      :rules="rules"
+      :rules="resolvedRules"
       :error-messages="errorMessages"
       :disabled="disabled"
       :readonly="readonly"
@@ -78,8 +78,8 @@ export default {
       default: false,
     },
     rules: {
-      type: Array,
-      default: () => [],
+      type: [String, Array],
+      default: '',
     },
     errorMessages: {
       type: [String, Array],
@@ -146,6 +146,17 @@ export default {
   computed: {
     isOutlined() {
       return this.outlined && !this.filled && !this.solo
+    },
+    resolvedRules() {
+      if (Array.isArray(this.rules)) return this.rules
+
+      const validators = this.$rules
+
+      const presets = {
+        required: [validators.required],
+      }
+
+      return presets[this.rules] || []
     },
   },
 }
