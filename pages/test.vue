@@ -122,6 +122,7 @@ Type: {{ Array.isArray(selected_categories) ? 'Array' : typeof selected_categori
 </template>
 
 <script>
+import { getProductPage } from '@/api/products'
 export default {
   name: 'ComponentPlayground',
 
@@ -149,6 +150,20 @@ export default {
     },
   },
 
+  async mounted() {
+    try {
+      const response = await getProductPage(this.$api, {
+        page: 1,
+        limit: 10,
+      })
+
+      console.log(response.data[0])
+      console.log(response.pagination)
+    } catch (error) {
+      console.error(error.message)
+    }
+  },
+
   methods: {
     resetFields() {
       this.username = ''
@@ -156,23 +171,6 @@ export default {
       this.selected_categories = []
       this.price = null
     },
-  },
-  async mounted() {
-    try {
-      const response = await this.$api.get('/products', {
-        params: {
-          page: 1,
-          limit: 10,
-        },
-      })
-
-      console.log('Status:', response.status)
-      console.log('Products:', response.data.data)
-      console.log('Pagination:', response.data.pagination)
-      console.log('Metadata:', response.data.meta)
-    } catch (error) {
-      console.error('API request failed:', error.message)
-    }
   },
 }
 </script>

@@ -7,7 +7,7 @@
     </div>
 
     <v-row class="mb-6">
-      <v-col cols="12" md="8">
+      <v-col cols="12" md="4">
         <BaseInput
           id="product-search"
           v-model="search"
@@ -21,23 +21,36 @@
       </v-col>
 
       <v-col cols="12" md="4">
-        <BaseAutoComplete
-          id="product-categories"
-          v-model="selectedCategories"
+        <BaseSelect
+          id="product-category"
+          :value="selectedCategory"
           :items="categories"
-          label="Filter by category"
-          placeholder="Select categories..."
-          multiple
-          chips
+          item-text="name"
+          item-value="name"
+          label="Category"
+          placeholder="All categories"
+          dense
           clearable
+          hide-details
+          @input="changeCategory"
+        />
+      </v-col>
+
+      <v-col cols="12" md="4">
+        <BaseSelect
+          id="product-sort"
+          :value="selectedSort"
+          :items="sortOptions"
+          label="Sort by"
           dense
           hide-details
+          @input="changeSort"
         />
       </v-col>
     </v-row>
 
-    <v-row v-if="filteredProducts.length">
-      <v-col v-for="product in filteredProducts" :key="product.id" cols="12" sm="6" md="4" lg="3">
+    <v-row v-if="products.length">
+      <v-col v-for="product in products" :key="product.id" cols="12" sm="6" md="4" lg="3">
         <ProductCard :product="product" />
       </v-col>
     </v-row>
@@ -47,22 +60,94 @@
 
       <h2 class="text-h6 mt-4">No products found</h2>
 
-      <p class="grey--text mt-2">Try changing your search or category.</p>
+      <p class="grey--text mt-2">Try changing your search or filters.</p>
     </v-card>
+
+    <v-pagination
+      v-if="pagination.totalPages > 1"
+      :value="pagination.page"
+      :length="pagination.totalPages"
+      class="mt-8"
+      @input="changePage"
+    />
   </v-container>
 </template>
 
 <script>
-import { getProducts } from '@/api/products'
+import { getProductPage } from '@/api/products'
+
+const SEARCH_DELAY = 400
+const PAGE_SIZE = 12
+
+const SORT_OPTIONS = [
+  {
+    text: 'Default',
+    value: 'default',
+  },
+  {
+    text: 'Price: Low to High',
+    value: 'price_asc',
+    sort: 'price',
+    order: 'asc',
+  },
+  {
+    text: 'Price: High to Low',
+    value: 'price_desc',
+    sort: 'price',
+    order: 'desc',
+  },
+  {
+    text: 'Name: A to Z',
+    value: 'name_asc',
+    sort: 'name',
+    order: 'asc',
+  },
+  {
+    text: 'Name: Z to A',
+    value: 'name_desc',
+    sort: 'name',
+    order: 'desc',
+  },
+  {
+    text: 'Highest Rating',
+    value: 'rating_desc',
+    sort: 'rating',
+    order: 'desc',
+  },
+]
 
 export default {
-  async asyncData({ $axios, error, query }) {
+  async asyncData({ $api, query, error, store }) {
+    const requestedPage = Number(query.page)
+
+    const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
+
+    const search = typeof query.q === 'string' ? query.q.trim() : ''
+
+    const sortOption = SORT_OPTIONS.find((item) => {
+      return item.sort === query.sort && item.order === query.order
+    })
+
+    const categories = store.state.lookups.categories
+
+    const isValidCategory = categories.some((item) => item.name === query.category)
+
+    const category = isValidCategory ? query.category : undefined
+
     try {
-      const products = await getProducts($axios)
+      const response = await getProductPage($api, {
+        page,
+        limit: PAGE_SIZE,
+        q: search || undefined,
+        sort: sortOption?.sort,
+        order: sortOption?.order,
+        category,
+      })
 
       return {
-        products,
-        selectedCategories: query.category ? [query.category] : [],
+        products: response.data,
+        pagination: response.pagination,
+        search,
       }
     } catch (err) {
       error({
@@ -75,24 +160,111 @@ export default {
   data() {
     return {
       search: '',
+      search_timer: null,
     }
   },
 
   computed: {
     categories() {
-      return [...new Set(this.products.map((product) => product.category))]
+      return this.$store.state.lookups.categories
     },
 
-    filteredProducts() {
-      const search = (this.search || '').trim().toLowerCase()
+    selectedCategory() {
+      const category = this.$route.query.category
 
-      return this.products.filter((product) => {
-        const matchesSearch = product.title.toLowerCase().includes(search)
+      const isValid = this.categories.some((item) => item.name === category)
 
-        const matchesCategory =
-          this.selectedCategories.length === 0 || this.selectedCategories.includes(product.category)
+      return isValid ? category : null
+    },
 
-        return matchesSearch && matchesCategory
+    sortOptions() {
+      return SORT_OPTIONS
+    },
+
+    selectedSort() {
+      const { sort, order } = this.$route.query
+
+      const option = SORT_OPTIONS.find((item) => {
+        return item.sort === sort && item.order === order
+      })
+
+      return option ? option.value : 'default'
+    },
+  },
+
+  watch: {
+    search(value) {
+      clearTimeout(this.search_timer)
+
+      this.search_timer = setTimeout(() => {
+        this.applySearch(value)
+      }, SEARCH_DELAY)
+    },
+  },
+
+  watchQuery: ['page', 'q', 'sort', 'order', 'category'],
+
+  beforeDestroy() {
+    clearTimeout(this.search_timer)
+  },
+
+  methods: {
+    applySearch(value) {
+      const search = (value || '').trim()
+      const currentSearch = this.$route.query.q || ''
+
+      if (search === currentSearch) return
+
+      return this.$router.replace({
+        query: {
+          ...this.$route.query,
+          page: '1',
+          q: search || undefined,
+        },
+      })
+    },
+
+    changePage(page) {
+      if (page === this.pagination.page) return
+
+      return this.$router.push({
+        query: {
+          ...this.$route.query,
+          page: String(page),
+        },
+      })
+    },
+
+    changeSort(value) {
+      const option = SORT_OPTIONS.find((item) => item.value === value)
+
+      if (!option) return
+      if (value === this.selectedSort) return
+
+      return this.$router.push({
+        query: {
+          ...this.$route.query,
+          page: '1',
+          sort: option.sort,
+          order: option.order,
+        },
+      })
+    },
+
+    changeCategory(value) {
+      const category = value || null
+
+      const isValid = category === null || this.categories.some((item) => item.name === category)
+
+      if (!isValid) return
+      if (category === this.selectedCategory) return
+
+      return this.$router.push({
+        query: {
+          ...this.$route.query,
+          page: '1',
+          category: category || undefined,
+        },
       })
     },
   },

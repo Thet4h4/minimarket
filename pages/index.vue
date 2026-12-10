@@ -14,8 +14,7 @@
               </h1>
 
               <p class="hero-description">
-                Explore amazing products and enjoy a simple and convenient
-                shopping experience.
+                Explore amazing products and enjoy a simple and convenient shopping experience.
               </p>
 
               <div class="hero-actions">
@@ -117,45 +116,45 @@
           </nuxt-link>
         </div>
 
-        <div v-if="featuredProducts.length" class="products-grid">
-          <ProductCard
-            v-for="product in featuredProducts"
-            :key="product.id"
-            :product="product"
-          />
+        <v-alert v-if="error_message" type="error" text>
+          {{ error_message }}
+        </v-alert>
+        <div v-else-if="featuredProducts.length" class="products-grid">
+          <ProductCard v-for="product in featuredProducts" :key="product.id" :product="product" />
         </div>
 
-        <div v-else class="empty-products">
-          No products available right now.
-        </div>
+        <div v-else class="empty-products">No products available right now.</div>
       </v-container>
     </section>
   </div>
 </template>
 
 <script>
-import { getProducts } from '@/api/products'
+import { getProductPage } from '@/api/products'
 
 export default {
-  async asyncData({ $axios }) {
+  async asyncData({ $api }) {
     try {
-      const products = await getProducts($axios)
+      const response = await getProductPage($api, {
+        page: 1,
+        limit: 4,
+      })
 
       return {
-        products: Array.isArray(products) ? products : [],
+        products: response.data,
+        error_message: '',
       }
     } catch (error) {
-      console.error('Failed to load products:', error)
-
       return {
         products: [],
+        error_message: 'Failed to load products.',
       }
     }
   },
 
   computed: {
     featuredProducts() {
-      return (this.products || []).slice(0, 4)
+      return this.products.slice(0, 4)
     },
   },
 }
@@ -418,8 +417,7 @@ export default {
   border: 1px solid #edf0f4;
   border-radius: 1.25rem;
   background: #ffffff;
-  transition: transform 0.25s ease, box-shadow 0.25s ease,
-    border-color 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .category-card:hover {

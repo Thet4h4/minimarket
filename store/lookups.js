@@ -8,5 +8,6 @@ export const state = () => ({
     { id: 4, name: 'Jewelry' },
     { id: 5, name: 'Books' },
     { id: 6, name: 'Sports' },
+    { id: 7, name: 'Accessories' },
   ],
 })
