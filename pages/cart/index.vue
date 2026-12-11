@@ -1,124 +1,199 @@
 <template>
-  <v-container class="py-10">
-    <h1 class="text-h4 font-weight-bold mb-2">Shopping Cart</h1>
+  <v-container class="cart-container py-10">
+    <div class="mb-8">
+      <h1 class="text-h4 font-weight-bold">Shopping Cart</h1>
 
-    <p class="grey--text mb-8">Review your selected products.</p>
+      <p class="grey--text mt-2">Review and manage your selected products.</p>
+    </div>
 
     <v-row v-if="cart.length">
       <v-col cols="12" md="8">
-        <v-card v-for="item in cart" :key="item.id" outlined class="mb-4 pa-4">
-          <v-row align="center">
-            <v-col cols="4" sm="3">
-              <v-img
-                :src="item.thumbnail"
-                aspect-ratio="1"
-                contain
-                class="cart-image"
-              />
-            </v-col>
+        <div class="cart-header mb-4">
+          <span class="font-weight-medium"> {{ cartUniqueCount }} products </span>
 
-            <v-col cols="8" sm="9">
-              <div class="d-flex justify-space-between">
-                <div>
-                  <h3 class="font-weight-bold">
-                    {{ item.title }}
-                  </h3>
+          <v-btn text small color="error" @click="confirm_clear = true">
+            <v-icon left small> mdi-delete-outline </v-icon>
 
-                  <div class="primary--text font-weight-bold mt-2">
-                    ${{ Number(item.price).toFixed(2) }}
-                  </div>
-                </div>
+            Clear Cart
+          </v-btn>
+        </div>
 
-                <v-btn icon color="error" @click="removeItem(item.id)">
-                  <v-icon>mdi-delete-outline</v-icon>
-                </v-btn>
-              </div>
+        <v-card v-for="item in cart" :key="item.id" outlined class="cart-item mb-4">
+          <div class="cart-item-content">
+            <ProductImage :src="item.thumbnail" :alt="item.title" height="110" class="cart-image" />
 
-              <div class="d-flex align-center mt-4">
-                <v-btn
-                  icon
-                  small
-                  outlined
-                  :disabled="item.quantity <= 1"
-                  @click="changeQuantity(item, -1)"
-                >
+            <div class="cart-item-info">
+              <span class="category-label">
+                {{ item.category }}
+              </span>
+
+              <nuxt-link :to="`/products/${item.id}`" class="product-title">
+                {{ item.title }}
+              </nuxt-link>
+
+              <span class="unit-price">
+                {{ formatPrice(item.price, item.currency) }}
+              </span>
+
+              <span v-if="!isAvailable(item)" class="error--text text-caption">
+                Product unavailable
+              </span>
+
+              <span v-else class="grey--text text-caption"> {{ item.stock }} available </span>
+            </div>
+
+            <div class="cart-item-actions">
+              <div class="quantity-control">
+                <v-btn icon small :disabled="item.quantity <= 1" @click="changeQuantity(item, -1)">
                   <v-icon small>mdi-minus</v-icon>
                 </v-btn>
 
-                <span class="mx-4 font-weight-bold">
+                <span class="quantity-value">
                   {{ item.quantity }}
                 </span>
 
                 <v-btn
                   icon
                   small
-                  outlined
-                  :disabled="item.quantity >= item.stock"
+                  :disabled="!isAvailable(item) || item.quantity >= item.stock"
                   @click="changeQuantity(item, 1)"
                 >
                   <v-icon small>mdi-plus</v-icon>
                 </v-btn>
-
-                <v-spacer />
-
-                <strong>
-                  ${{ (item.price * item.quantity).toFixed(2) }}
-                </strong>
               </div>
-            </v-col>
-          </v-row>
-        </v-card>
 
-        <v-btn text color="error" @click="clearCart">
-          <v-icon left>mdi-delete-sweep-outline</v-icon>
-          Clear Cart
-        </v-btn>
+              <strong class="item-total">
+                {{ formatPrice(item.price * item.quantity, item.currency) }}
+              </strong>
+
+              <v-btn
+                icon
+                small
+                color="error"
+                aria-label="Remove product"
+                @click="removeItem(item.id)"
+              >
+                <v-icon small> mdi-delete-outline </v-icon>
+              </v-btn>
+            </div>
+          </div>
+        </v-card>
       </v-col>
 
+      <!-- Order Summary -->
       <v-col cols="12" md="4">
-        <v-card outlined class="pa-5">
-          <h2 class="text-h6 font-weight-bold mb-5">Order Summary</h2>
+        <v-card outlined class="order-summary pa-6">
+          <h2 class="text-h6 font-weight-bold mb-6">Order Summary</h2>
 
-          <div class="d-flex justify-space-between mb-4">
-            <span>Items ({{ cartCount }})</span>
-            <strong>${{ cartTotal.toFixed(2) }}</strong>
+          <div class="summary-row">
+            <span>Products</span>
+            <strong>{{ cartUniqueCount }}</strong>
           </div>
 
-          <v-divider class="mb-4" />
+          <div class="summary-row">
+            <span>Total quantity</span>
+            <strong>{{ cartCount }}</strong>
+          </div>
 
-          <div class="d-flex justify-space-between mb-5">
-            <strong>Total</strong>
-            <strong class="primary--text text-h6">
-              ${{ cartTotal.toFixed(2) }}
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong>{{ formatPrice(cartTotal) }}</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Shipping</span>
+            <span>Not calculated</span>
+          </div>
+
+          <v-divider class="my-5" />
+
+          <div class="summary-row total-row">
+            <span>Total</span>
+
+            <strong>
+              {{ formatPrice(cartTotal) }}
             </strong>
           </div>
 
-          <v-btn color="primary" to="/coming-soon" block> Checkout </v-btn>
+          <v-btn block large depressed color="primary" class="checkout-button mt-5" disabled>
+            Proceed to Checkout
+          </v-btn>
 
-          <v-btn block text to="/products" class="mt-2">
+          <v-btn block text color="primary" class="mt-3" to="/products">
+            <v-icon left small> mdi-arrow-left </v-icon>
+
             Continue Shopping
           </v-btn>
         </v-card>
       </v-col>
     </v-row>
 
-    <v-card v-else outlined class="pa-10 text-center">
-      <v-icon size="70" color="grey lighten-1"> mdi-cart-outline </v-icon>
+    <!-- Empty Cart -->
+    <v-card v-else outlined class="empty-cart text-center">
+      <div class="empty-cart-icon">
+        <v-icon size="64" color="primary"> mdi-cart-outline </v-icon>
+      </div>
 
-      <h2 class="text-h5 mt-5">Your cart is empty</h2>
+      <h2 class="text-h5 font-weight-bold mt-5">Your cart is empty</h2>
 
-      <p class="grey--text mt-2">You haven't added any products yet.</p>
+      <p class="grey--text mt-3 mb-6">Discover our products and find something you love.</p>
 
-      <v-btn color="primary" to="/products" class="mt-4">
-        Explore Products
+      <v-btn large depressed color="primary" to="/products">
+        Browse Products
+
+        <v-icon right> mdi-arrow-right </v-icon>
       </v-btn>
     </v-card>
+
+    <!-- Clear Cart Confirmation -->
+    <v-dialog v-model="confirm_clear" max-width="400">
+      <v-card class="pa-5 rounded-xl">
+        <v-card-title class="px-0"> Clear your cart? </v-card-title>
+
+        <v-card-text class="px-0"> All products will be removed from your cart. </v-card-text>
+
+        <v-card-actions class="px-0">
+          <v-spacer />
+
+          <v-btn text @click="confirm_clear = false"> Cancel </v-btn>
+
+          <v-btn depressed color="error" @click="clearCart"> Clear Cart </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <!-- Feedback -->
+    <v-snackbar v-model="snackbar" :color="snackbar_color" :timeout="2500" bottom>
+      {{ snackbar_message }}
+
+      <template #action="{ attrs }">
+        <v-btn text v-bind="attrs" @click="snackbar = false"> Close </v-btn>
+      </template>
+    </v-snackbar>
   </v-container>
 </template>
 
 <script>
+import ProductImage from '@/components/product/ProductImage.vue'
+import { CART_RESULT_MESSAGES } from '@/constants/cart'
+import { isProductAvailable } from '@/utils/product'
+
 export default {
-  middleware: 'auth',
+  // middleware: 'auth',
+
+  components: {
+    ProductImage,
+  },
+
+  data() {
+    return {
+      confirm_clear: false,
+      snackbar: false,
+      snackbar_message: '',
+      snackbar_color: 'success',
+    }
+  },
+
   computed: {
     cart() {
       return this.$store.state.cart
@@ -128,33 +203,237 @@ export default {
       return this.$store.getters.cartCount
     },
 
+    cartUniqueCount() {
+      return this.$store.getters.cartUniqueCount
+    },
+
     cartTotal() {
       return this.$store.getters.cartTotal
     },
   },
 
   methods: {
-    changeQuantity(item, amount) {
-      this.$store.dispatch('updateQuantity', {
-        id: item.id,
-        quantity: item.quantity + amount,
-      })
+    isAvailable(product) {
+      return isProductAvailable(product)
     },
 
-    removeItem(id) {
-      this.$store.dispatch('removeFromCart', id)
+    formatPrice(price, currency = 'USD') {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency,
+      }).format(price)
     },
 
-    clearCart() {
-      this.$store.dispatch('clearCart')
+    showFeedback(message, color = 'success') {
+      this.snackbar_message = message
+      this.snackbar_color = color
+      this.snackbar = true
+    },
+
+    handleResult(result) {
+      this.showFeedback(
+        CART_RESULT_MESSAGES[result.code] || 'Unable to complete the operation.',
+        result.success ? 'success' : 'warning'
+      )
+    },
+
+    async changeQuantity(item, amount) {
+      try {
+        const result = await this.$store.dispatch('updateQuantity', {
+          id: item.id,
+          quantity: item.quantity + amount,
+        })
+
+        if (!result.success) {
+          this.handleResult(result)
+        }
+      } catch (error) {
+        this.showFeedback('Failed to update quantity.', 'error')
+      }
+    },
+
+    async removeItem(id) {
+      try {
+        const result = await this.$store.dispatch('removeFromCart', id)
+
+        this.handleResult(result)
+      } catch (error) {
+        this.showFeedback('Failed to remove product.', 'error')
+      }
+    },
+
+    async clearCart() {
+      try {
+        const result = await this.$store.dispatch('clearCart')
+
+        this.confirm_clear = false
+        this.handleResult(result)
+      } catch (error) {
+        this.showFeedback('Failed to clear your cart.', 'error')
+      }
     },
   },
 }
 </script>
 
 <style scoped>
+.cart-container {
+  max-width: 1250px;
+}
+
+.cart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cart-item {
+  border-radius: 16px !important;
+}
+
+.cart-item-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+}
+
 .cart-image {
-  background: #f7f8fa;
+  flex: 0 0 110px;
+  width: 110px;
   border-radius: 12px;
+  overflow: hidden;
+}
+
+.cart-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.category-label {
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.product-title {
+  color: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.product-title:hover {
+  color: #2563eb;
+}
+
+.unit-price {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.cart-item-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.quantity-control {
+  display: flex;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 4px;
+}
+
+.quantity-value {
+  min-width: 32px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.item-total {
+  color: #2563eb;
+  font-size: 16px;
+}
+
+.order-summary {
+  position: sticky;
+  top: 90px;
+  border-radius: 16px !important;
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.total-row {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.total-row strong {
+  color: #2563eb;
+  font-size: 24px;
+}
+
+.checkout-button {
+  min-height: 48px;
+  border-radius: 10px;
+  text-transform: none;
+}
+
+.empty-cart {
+  padding: 64px 24px;
+  border-radius: 20px !important;
+}
+
+.empty-cart-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background-color: #eff6ff;
+}
+
+@media (max-width: 600px) {
+  .cart-item-content {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .cart-image {
+    flex-basis: 80px;
+    width: 80px;
+  }
+
+  .cart-item-actions {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .order-summary {
+    position: static;
+  }
 }
 </style>

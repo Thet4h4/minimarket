@@ -25,7 +25,10 @@ export default {
       },
     ],
   },
-
+  publicRuntimeConfig: {
+    apiBaseURL: process.env.API_BASE_URL,
+    apiTimeout: Number(process.env.API_TIMEOUT || 15000),
+  },
   css: ['@mdi/font/css/materialdesignicons.css', '@/assets/css/main.css'],
 
   plugins: [
@@ -38,6 +41,7 @@ export default {
       mode: 'client',
     },
     '~/plugins/helper.js',
+    '~/plugins/api.js',
   ],
 
   buildModules: ['@nuxtjs/vuetify', '@nuxtjs/eslint-module'],
@@ -46,6 +50,7 @@ export default {
 
   axios: {
     baseURL: 'http://127.0.0.1:3001',
+    proxyHeaders: false,
   },
 
   vuetify: {

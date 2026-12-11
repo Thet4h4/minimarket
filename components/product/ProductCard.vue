@@ -1,12 +1,7 @@
 <template>
   <v-card class="product-card" height="100%" flat>
     <div class="product-image-wrapper" @click="openDetails">
-      <v-img
-        :src="product.thumbnail"
-        height="175"
-        contain
-        class="product-image"
-      />
+      <ProductImage :src="product.thumbnail" :alt="product.title" height="175" />
     </div>
 
     <v-card-text class="px-4 pt-4 pb-2">
@@ -15,11 +10,8 @@
           {{ product.category }}
         </v-chip>
 
-        <v-chip
-          x-small
-          :class="product.stock > 0 ? 'stock-chip' : 'out-stock-chip'"
-        >
-          {{ product.stock > 0 ? 'In Stock' : 'Out of Stock' }}
+        <v-chip small :color="isAvailable ? 'success' : 'error'" outlined>
+          {{ isAvailable ? 'In Stock' : 'Unavailable' }}
         </v-chip>
       </div>
 
@@ -36,7 +28,7 @@
         depressed
         class="cart-button"
         :class="isInCart ? 'added-button' : 'add-button'"
-        :disabled="product.stock <= 0"
+        :disabled="!isAvailable"
         @click="addToCart"
       >
         <v-icon left>
@@ -60,7 +52,7 @@
 
 <script>
 import ProductDetailsDialog from './ProductDetailsDialog.vue'
-
+import { isProductAvailable } from '@/utils/product'
 export default {
   components: {
     ProductDetailsDialog,
@@ -80,6 +72,9 @@ export default {
   },
 
   computed: {
+    isAvailable() {
+      return isProductAvailable(this.product)
+    },
     cartItem() {
       return this.$store.state.cart.find((item) => item.id === this.product.id)
     },

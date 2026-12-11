@@ -1,9 +1,9 @@
 export default ({ store }) => {
-  const storageKey = 'minimarket-cart'
+  const CART_STORAGE_KEY = 'minimarket-cart-v2'
 
   window.onNuxtReady(() => {
     try {
-      const savedCart = localStorage.getItem(storageKey)
+      const savedCart = localStorage.getItem(CART_STORAGE_KEY)
 
       if (savedCart) {
         const cart = JSON.parse(savedCart)
@@ -16,7 +16,7 @@ export default ({ store }) => {
       console.error('Failed to restore cart:', error)
 
       try {
-        localStorage.removeItem(storageKey)
+        localStorage.removeItem(CART_STORAGE_KEY)
       } catch (storageError) {
         console.error('Failed to clear cart storage:', storageError)
       }
@@ -24,7 +24,7 @@ export default ({ store }) => {
 
     store.subscribe((mutation, state) => {
       try {
-        localStorage.setItem(storageKey, JSON.stringify(state.cart))
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(state.cart))
       } catch (error) {
         console.error('Failed to save cart:', error)
       }
