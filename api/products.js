@@ -13,6 +13,8 @@ export const getProductPage = async (api, params = {}, config = {}) => {
   }
 }
 
-export const getProductById = (api, id) => {
-  return api.$get(`/products/${id}`)
+export const getProductById = async (api, id, config = {}) => {
+  const response = await api.$get(`/products/${id}`, config)
+
+  return adaptProduct(response.data)
 }

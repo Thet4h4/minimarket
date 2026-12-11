@@ -1,59 +1,63 @@
-import * as authApi from '~/api/auth'
+import { login, register } from '@/api/auth'
+import { CART_RESULT_CODES } from '@/constants/cart'
+import { isProductAvailable } from '@/utils/product'
 
 export const state = () => ({
   cart: [],
-
   user: null,
   token: null,
 })
 
 export const getters = {
+  // Cart Getters
+
   cartCount(state) {
     return state.cart.reduce((total, item) => total + item.quantity, 0)
   },
-  cartTotal(state) {
-    return state.cart.reduce(
-      (total, item) => total + item.price * item.quantity,
-      0
-    )
+
+  cartUniqueCount(state) {
+    return state.cart.length
   },
 
+  cartTotal(state) {
+    return state.cart.reduce((total, item) => total + item.price * item.quantity, 0)
+  },
+
+  // Auth Getters
+
   isAuthenticated(state) {
-    return !!state.token
+    return Boolean(state.token)
   },
 }
 
 export const mutations = {
+  // Cart Mutations
+
   SET_CART(state, cart) {
     state.cart = cart
   },
 
-  ADD_TO_CART(state, product) {
-    const existingProduct = state.cart.find((item) => item.id === product.id)
+  ADD_TO_CART(state, { product, quantity }) {
+    const index = state.cart.findIndex((item) => item.id === product.id)
 
-    if (existingProduct) {
-      if (existingProduct.quantity < product.stock) {
-        existingProduct.quantity++
-      }
-    } else if (product.stock > 0) {
-      state.cart.push({
-        ...product,
-        quantity: 1,
-      })
+    const cartItem = {
+      ...product,
+      quantity,
+    }
+
+    if (index !== -1) {
+      state.cart.splice(index, 1, cartItem)
+    } else {
+      state.cart.push(cartItem)
     }
   },
 
   UPDATE_QUANTITY(state, { id, quantity }) {
-    const product = state.cart.find((item) => item.id === id)
+    const cartItem = state.cart.find((item) => item.id === id)
 
-    if (!product) return
-
-    if (quantity <= 0) {
-      state.cart = state.cart.filter((item) => item.id !== id)
-      return
+    if (cartItem) {
+      cartItem.quantity = quantity
     }
-
-    product.quantity = Math.min(quantity, product.stock)
   },
 
   REMOVE_FROM_CART(state, id) {
@@ -63,6 +67,8 @@ export const mutations = {
   CLEAR_CART(state) {
     state.cart = []
   },
+
+  // Auth Mutations
 
   SET_AUTH(state, { user, token }) {
     state.user = user
@@ -76,24 +82,132 @@ export const mutations = {
 }
 
 export const actions = {
-  addToCart({ commit }, product) {
-    commit('ADD_TO_CART', product)
+  // Cart Actions
+
+  addToCart({ state, commit }, product) {
+    if (
+      !product ||
+      !Number.isSafeInteger(product.id) ||
+      product.id <= 0 ||
+      !Number.isSafeInteger(product.stock) ||
+      product.stock < 0 ||
+      !Number.isFinite(product.price) ||
+      product.price < 0
+    ) {
+      return {
+        success: false,
+        code: CART_RESULT_CODES.INVALID_PRODUCT,
+      }
+    }
+
+    if (!isProductAvailable(product)) {
+      return {
+        success: false,
+        code: CART_RESULT_CODES.PRODUCT_UNAVAILABLE,
+      }
+    }
+
+    const cartItem = state.cart.find((item) => item.id === product.id)
+
+    const currentQuantity = cartItem?.quantity || 0
+
+    if (currentQuantity >= product.stock) {
+      return {
+        success: false,
+        code: CART_RESULT_CODES.STOCK_LIMIT_REACHED,
+      }
+    }
+
+    const quantity = currentQuantity + 1
+
+    commit('ADD_TO_CART', {
+      product,
+      quantity,
+    })
+
+    return {
+      success: true,
+      code: CART_RESULT_CODES.PRODUCT_ADDED,
+      quantity,
+    }
   },
 
-  updateQuantity({ commit }, payload) {
-    commit('UPDATE_QUANTITY', payload)
+  updateQuantity({ state, commit }, { id, quantity }) {
+    const cartItem = state.cart.find((item) => item.id === id)
+
+    if (!cartItem) {
+      return {
+        success: false,
+        code: CART_RESULT_CODES.ITEM_NOT_FOUND,
+      }
+    }
+
+    if (!Number.isSafeInteger(quantity) || quantity < 1) {
+      return {
+        success: false,
+        code: CART_RESULT_CODES.INVALID_QUANTITY,
+      }
+    }
+
+    if (quantity > cartItem.quantity) {
+      if (!isProductAvailable(cartItem)) {
+        return {
+          success: false,
+          code: CART_RESULT_CODES.PRODUCT_UNAVAILABLE,
+        }
+      }
+
+      if (quantity > cartItem.stock) {
+        return {
+          success: false,
+          code: CART_RESULT_CODES.STOCK_LIMIT_REACHED,
+        }
+      }
+    }
+
+    commit('UPDATE_QUANTITY', {
+      id,
+      quantity,
+    })
+
+    return {
+      success: true,
+      code: CART_RESULT_CODES.QUANTITY_UPDATED,
+      quantity,
+    }
   },
 
-  removeFromCart({ commit }, id) {
+  removeFromCart({ state, commit }, id) {
+    const cartItem = state.cart.find((item) => item.id === id)
+
+    if (!cartItem) {
+      return {
+        success: false,
+        code: CART_RESULT_CODES.ITEM_NOT_FOUND,
+      }
+    }
+
     commit('REMOVE_FROM_CART', id)
+
+    return {
+      success: true,
+      code: CART_RESULT_CODES.PRODUCT_REMOVED,
+    }
   },
 
   clearCart({ commit }) {
     commit('CLEAR_CART')
+
+    return {
+      success: true,
+      code: CART_RESULT_CODES.CART_CLEARED,
+    }
   },
 
-  async login({ commit }, userData) {
-    const response = await authApi.login(this.$axios, userData)
+  // Auth Actions
+
+  async login({ commit }, credentials) {
+    const response = await login(this.$axios, credentials)
 
     commit('SET_AUTH', {
       user: response.user,
@@ -104,7 +218,7 @@ export const actions = {
   },
 
   async register({ commit }, userData) {
-    const response = await authApi.register(this.$axios, userData)
+    const response = await register(this.$axios, userData)
 
     commit('SET_AUTH', {
       user: response.user,
