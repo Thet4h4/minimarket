@@ -1,11 +1,15 @@
-import { login, register } from '@/api/auth'
+import { loginWithApi, register, getCurrentUser, logoutFromApi } from '@/api/auth'
 import { CART_RESULT_CODES } from '@/constants/cart'
 import { isProductAvailable } from '@/utils/product'
 
 export const state = () => ({
   cart: [],
+
+  // Authentication
   user: null,
   token: null,
+  refresh_token: null,
+  expires_at: null,
 })
 
 export const getters = {
@@ -27,6 +31,9 @@ export const getters = {
 
   isAuthenticated(state) {
     return Boolean(state.token)
+  },
+  isAdmin(state) {
+    return Boolean(state.token && state.user?.role === 'admin')
   },
 }
 
@@ -68,16 +75,32 @@ export const mutations = {
     state.cart = []
   },
 
-  // Auth Mutations
-
-  SET_AUTH(state, { user, token }) {
+  SET_AUTH(
+    state,
+    { user, token, refresh_token: refreshToken = null, expires_at: expiresAt = null }
+  ) {
     state.user = user
     state.token = token
+    state.refresh_token = refreshToken
+    state.expires_at = expiresAt
   },
 
   CLEAR_AUTH(state) {
     state.user = null
     state.token = null
+    state.refresh_token = null
+    state.expires_at = null
+  },
+  SET_TOKENS(state, response) {
+    state.token = response.accessToken
+
+    state.refresh_token = response.refreshToken || state.refresh_token
+
+    state.expires_at = Date.now() + response.expiresIn * 1000
+  },
+
+  SET_USER(state, user) {
+    state.user = user
   },
 }
 
@@ -204,31 +227,43 @@ export const actions = {
     }
   },
 
-  // Auth Actions
-
   async login({ commit }, credentials) {
-    const response = await login(this.$axios, credentials)
+    const response = await loginWithApi(this.$api, credentials)
 
     commit('SET_AUTH', {
       user: response.user,
       token: response.accessToken,
+      refresh_token: response.refreshToken,
+      expires_at: Date.now() + response.expiresIn * 1000,
     })
 
-    return response
+    return response.user
   },
 
-  async register({ commit }, userData) {
-    const response = await register(this.$axios, userData)
-
-    commit('SET_AUTH', {
-      user: response.user,
-      token: response.accessToken,
-    })
-
-    return response
+  async register(context, userData) {
+    return await register(this.$api, userData)
   },
 
-  logout({ commit }) {
+  async fetchCurrentUser({ state, commit }) {
+    const token = state.token
+    const user = await getCurrentUser(this.$api)
+
+    if (!state.token || !token || state.user?.id !== user.id) {
+      throw new Error('Authentication session changed.')
+    }
+
+    commit('SET_USER', user)
+
+    return user
+  },
+
+  async logout({ state, commit }) {
+    const token = state.token
+
     commit('CLEAR_AUTH')
+
+    if (token) {
+      await logoutFromApi(this.$api, token)
+    }
   },
 }

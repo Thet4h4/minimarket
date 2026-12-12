@@ -161,8 +161,20 @@
           />
         </v-col>
       </v-row>
-
-      <v-btn type="submit" color="primary" block large class="mt-4"> Create account </v-btn>
+      <v-alert v-if="error_message" type="error" dense text>
+        {{ error_message }}
+      </v-alert>
+      <v-btn
+        type="submit"
+        color="primary"
+        block
+        large
+        class="mt-4"
+        :loading="loading"
+        :disabled="loading"
+      >
+        Create account
+      </v-btn>
 
       <div class="text-center mt-4">
         Already have an account?
@@ -192,6 +204,8 @@ export default {
           number: '',
           postal_code: '',
         },
+        loading: false,
+        error_message: '',
       },
 
       show_password: false,
@@ -208,12 +222,25 @@ export default {
   },
 
   methods: {
-    handleRegister() {
-      const isValid = this.$refs.registerForm.validate()
+    async handleRegister() {
+      if (!this.$refs.registerForm.validate()) return
 
-      if (!isValid) return
+      this.loading = true
+      this.error_message = ''
 
-      console.log('Registration form is valid')
+      try {
+        await this.$store.dispatch('register', {
+          name: `${this.form.first_name} ${this.form.last_name}`,
+          email: this.form.email,
+          password: this.form.password,
+        })
+
+        await this.$router.push('/login')
+      } catch (error) {
+        this.error_message = error.response?.data?.message || 'Registration failed.'
+      } finally {
+        this.loading = false
+      }
     },
   },
 }

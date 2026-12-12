@@ -33,7 +33,7 @@ export default {
 
   plugins: [
     {
-      src: '~/plugins/auth-persistence.js',
+      src: '@/plugins/auth-persistence.js',
       mode: 'client',
     },
     {
@@ -41,7 +41,7 @@ export default {
       mode: 'client',
     },
     '~/plugins/helper.js',
-    '~/plugins/api.js',
+    '@/plugins/api.js',
   ],
 
   buildModules: ['@nuxtjs/vuetify', '@nuxtjs/eslint-module'],

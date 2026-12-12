@@ -1,94 +1,193 @@
 <template>
   <v-app>
+    <!-- Navbar -->
     <v-app-bar app height="64" color="white" elevation="1">
       <v-app-bar-nav-icon class="d-md-none" @click="drawer = !drawer" />
 
+      <!-- Brand -->
       <nuxt-link to="/" class="brand">
-        <v-icon color="primary" large>mdi-store</v-icon>
+        <v-icon color="primary" large> mdi-store </v-icon>
+
         <span>MiniMarket</span>
       </nuxt-link>
 
       <v-spacer />
 
+      <!-- Navigation -->
       <div class="d-none d-md-flex align-center">
-        <v-btn text to="/">Home</v-btn>
-        <v-btn text to="/products">Products</v-btn>
+        <v-btn text to="/" exact> Home </v-btn>
+
+        <v-btn text to="/products"> Products </v-btn>
       </div>
 
-      <v-btn icon to="/cart" class="ml-2">
-        <v-badge
-          :content="cartCount"
-          :value="cartCount > 0"
-          color="error"
-          overlap
-        >
+      <!-- Shopping Cart -->
+      <v-btn icon to="/cart" class="ml-2" aria-label="Shopping cart">
+        <v-badge :content="cartCount" :value="cartCount > 0" color="error" overlap>
           <v-icon>mdi-cart-outline</v-icon>
         </v-badge>
       </v-btn>
 
-      <v-btn
-        v-if="!isAuthenticated"
-        color="primary"
-        depressed
-        rounded
-        class="auth-login-btn ml-3"
-        to="/login"
-      >
-        <v-icon left small>mdi-login</v-icon>
-        Login
-      </v-btn>
+      <!-- Authentication -->
+      <client-only>
+        <div class="auth-section ml-3">
+          <!-- Guest -->
+          <v-btn
+            v-if="!isAuthenticated"
+            color="primary"
+            depressed
+            rounded
+            class="auth-login-btn"
+            to="/login"
+          >
+            <v-icon left small> mdi-login </v-icon>
 
-      <div v-else class="user-section ml-3">
-        <div class="user-info">
-          <v-avatar size="36" color="primary lighten-5">
-            <v-icon color="primary">mdi-account</v-icon>
-          </v-avatar>
+            Login
+          </v-btn>
 
-          <div class="user-details">
-            <span class="user-name">Welcome back</span>
-            <span class="user-email">{{ user.email }}</span>
-          </div>
+          <!-- Profile Dropdown -->
+          <v-menu
+            v-else
+            open-on-hover
+            open-on-click
+            offset-y
+            bottom
+            left
+            :open-delay="100"
+            :close-delay="200"
+            min-width="280"
+            content-class="profile-dropdown"
+          >
+            <template #activator="{ on, attrs }">
+              <button
+                type="button"
+                class="profile-trigger"
+                aria-label="Account menu"
+                v-bind="attrs"
+                v-on="on"
+              >
+                <v-avatar size="38" color="primary lighten-5">
+                  <v-icon color="primary"> mdi-account-outline </v-icon>
+                </v-avatar>
+
+                <div class="user-details">
+                  <span class="user-label"> Welcome back </span>
+
+                  <span class="user-email">
+                    {{ user.email }}
+                  </span>
+                </div>
+
+                <v-icon small color="grey"> mdi-chevron-down </v-icon>
+              </button>
+            </template>
+
+            <v-card flat>
+              <!-- Profile Header -->
+              <div class="profile-menu-header">
+                <v-avatar size="48" color="primary lighten-5" class="mb-3">
+                  <v-icon color="primary" size="28"> mdi-account-outline </v-icon>
+                </v-avatar>
+
+                <div class="profile-name">
+                  {{ user.name || user.email }}
+                </div>
+
+                <div class="profile-email">
+                  {{ user.email }}
+                </div>
+
+                <v-chip small outlined :color="isAdmin ? 'primary' : 'grey'" class="mt-3">
+                  <v-icon left small>
+                    {{ isAdmin ? 'mdi-shield-account-outline' : 'mdi-account-outline' }}
+                  </v-icon>
+
+                  {{ isAdmin ? 'Administrator' : 'Customer' }}
+                </v-chip>
+              </div>
+
+              <v-divider />
+
+              <!-- Profile Actions -->
+              <v-list dense nav class="pa-2">
+                <v-list-item v-if="isAdmin" to="/admin" color="primary" class="profile-menu-item">
+                  <v-list-item-icon>
+                    <v-icon color="primary"> mdi-view-dashboard-outline </v-icon>
+                  </v-list-item-icon>
+
+                  <v-list-item-title> Admin Panel </v-list-item-title>
+
+                  <v-icon small color="grey"> mdi-chevron-right </v-icon>
+                </v-list-item>
+              </v-list>
+
+              <v-divider v-if="isAdmin" />
+
+              <!-- Logout -->
+              <v-list dense nav class="pa-2">
+                <v-list-item class="profile-menu-item logout-item" @click="handleLogout">
+                  <v-list-item-icon>
+                    <v-icon color="error"> mdi-logout </v-icon>
+                  </v-list-item-icon>
+
+                  <v-list-item-title class="error--text"> Logout </v-list-item-title>
+                </v-list-item>
+              </v-list>
+            </v-card>
+          </v-menu>
         </div>
-
-        <v-btn
-          color="error"
-          outlined
-          rounded
-          small
-          class="logout-btn"
-          @click="handleLogout"
-        >
-          <v-icon left small>mdi-logout</v-icon>
-          Logout
-        </v-btn>
-      </div>
+      </client-only>
     </v-app-bar>
 
+    <!-- Mobile Navigation -->
     <v-navigation-drawer v-model="drawer" app temporary>
-      <v-list nav>
-        <v-list-item to="/">
+      <div class="pa-5">
+        <nuxt-link to="/" class="brand">
+          <v-icon color="primary" large> mdi-store </v-icon>
+
+          <span>MiniMarket</span>
+        </nuxt-link>
+      </div>
+
+      <v-divider />
+
+      <v-list nav class="pa-3">
+        <v-list-item to="/" exact>
           <v-list-item-icon>
             <v-icon>mdi-home-outline</v-icon>
           </v-list-item-icon>
-          <v-list-item-title>Home</v-list-item-title>
+
+          <v-list-item-title> Home </v-list-item-title>
         </v-list-item>
 
         <v-list-item to="/products">
           <v-list-item-icon>
             <v-icon>mdi-shopping-outline</v-icon>
           </v-list-item-icon>
-          <v-list-item-title>Products</v-list-item-title>
+
+          <v-list-item-title> Products </v-list-item-title>
+        </v-list-item>
+
+        <v-list-item to="/cart">
+          <v-list-item-icon>
+            <v-icon>mdi-cart-outline</v-icon>
+          </v-list-item-icon>
+
+          <v-list-item-title> Shopping Cart </v-list-item-title>
         </v-list-item>
       </v-list>
     </v-navigation-drawer>
 
+    <!-- Page Content -->
     <v-main>
       <nuxt />
     </v-main>
 
+    <!-- Footer -->
     <v-footer color="grey lighten-4" padless>
       <v-col class="text-center py-5" cols="12">
-        © {{ new Date().getFullYear() }} MiniMarket. All rights reserved.
+        <span class="footer-text">
+          © {{ new Date().getFullYear() }} MiniMarket. All rights reserved.
+        </span>
       </v-col>
     </v-footer>
   </v-app>
@@ -111,20 +210,34 @@ export default {
       return this.$store.getters.isAuthenticated
     },
 
+    isAdmin() {
+      return this.$store.getters.isAdmin
+    },
+
     user() {
-      return this.$store.state.user
+      return this.$store.state.user || {}
     },
   },
 
   methods: {
-    handleLogout() {
-      this.$store.dispatch('logout')
+    async handleLogout() {
+      try {
+        await this.$store.dispatch('logout')
+      } catch {
+        // Local authentication has already been cleared.
+      } finally {
+        if (this.$route.path !== '/') {
+          await this.$router.replace('/')
+        }
+      }
     },
   },
 }
 </script>
 
 <style scoped>
+/* Brand */
+
 .brand {
   display: flex;
   align-items: center;
@@ -133,6 +246,14 @@ export default {
   font-size: 20px;
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Authentication */
+
+.auth-section {
+  display: flex;
+  align-items: center;
 }
 
 .auth-login-btn {
@@ -147,29 +268,38 @@ export default {
   box-shadow: 0 4px 12px rgba(25, 118, 210, 0.2);
 }
 
-.user-section {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
+/* Profile Trigger */
 
-.user-info {
+.profile-trigger {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 5px 12px 5px 6px;
-  background: #f5f7fb;
+  gap: 10px;
+  padding: 5px 12px 5px 5px;
+  background-color: #f5f7fb;
   border: 1px solid #e8edf5;
   border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profile-trigger:hover {
+  background-color: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.profile-trigger:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
 }
 
 .user-details {
   display: flex;
   flex-direction: column;
-  line-height: 1.3;
+  align-items: flex-start;
+  line-height: 1.4;
 }
 
-.user-name {
+.user-label {
   font-size: 11px;
   color: #78909c;
   font-weight: 500;
@@ -179,40 +309,86 @@ export default {
   font-size: 12px;
   color: #263238;
   font-weight: 700;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.logout-btn {
-  text-transform: none;
-  letter-spacing: 0.2px;
-  font-weight: 600;
-  transition: all 0.2s ease;
+/* Profile Dropdown */
+
+.profile-menu-header {
+  padding: 24px 20px 20px;
+  background-color: #f8fafc;
 }
 
-.logout-btn:hover {
-  background: #ffebee;
-  transform: translateY(-2px);
+.profile-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  overflow-wrap: anywhere;
 }
+
+.profile-email {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.profile-menu-item {
+  min-height: 46px;
+  border-radius: 10px;
+  transition: background-color 0.2s ease;
+}
+
+.profile-menu-item:hover {
+  background-color: #eff6ff;
+}
+
+.profile-menu-item .v-list-item__title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.logout-item:hover {
+  background-color: #fef2f2;
+}
+
+/* Footer */
+
+.footer-text {
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* Responsive */
 
 @media (max-width: 600px) {
-  .user-section {
-    gap: 6px;
+  .brand {
+    font-size: 17px;
+    gap: 4px;
+  }
+
+  .auth-section {
     margin-left: 4px !important;
   }
 
-  .user-info {
-    padding-right: 8px;
+  .profile-trigger {
     gap: 5px;
+    padding: 4px 8px 4px 4px;
   }
 
-  .user-email {
-    max-width: 90px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .profile-trigger .user-details {
+    display: none;
   }
+}
+</style>
 
-  .logout-btn {
-    padding: 0 8px !important;
-  }
+<style>
+.profile-dropdown {
+  border: 1px solid #e8edf5;
+  border-radius: 16px !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
 }
 </style>
