@@ -97,7 +97,7 @@ export default {
 
         this.$router.push('/')
       } catch (error) {
-        this.error_message = error.response?.data?.message || 'Email or password is incorrect.'
+        this.error_message = error.response?.data?.message || 'Login failed.'
       } finally {
         this.loading = false
       }
