@@ -5,6 +5,7 @@
     <p class="grey--text text--darken-1">Manage your products.</p>
 
     <v-divider class="my-5" />
+    <BaseTable :headers="headers" :items="products" :loading="loading" />
   </v-container>
 </template>
 

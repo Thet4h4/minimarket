@@ -13,11 +13,10 @@ import ComingSoon from '@/components/common/ComingSoon.vue'
 import { ADMIN_SECTIONS } from '@/constants/admin'
 
 export default {
-  layout: 'admin',
-
   components: {
     ComingSoon,
   },
+  layout: 'admin',
 
   validate({ params }) {
     return ADMIN_SECTIONS.some((item) => item.path === `/admin/${params.section}`)

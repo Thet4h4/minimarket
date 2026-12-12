@@ -185,6 +185,7 @@
 </template>
 
 <script>
+import { CITIES } from '@/constants/lookups'
 export default {
   name: 'RegisterForm',
 
@@ -214,7 +215,7 @@ export default {
   },
   computed: {
     cities() {
-      return this.$store.state.lookups.cities
+      return CITIES
     },
     confirmPasswordRules() {
       return [this.$rules.required, this.$rules.passwordMatch(this.form.password)]
