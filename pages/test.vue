@@ -123,6 +123,8 @@ Type: {{ Array.isArray(selected_categories) ? 'Array' : typeof selected_categori
 
 <script>
 import { getProductPage } from '@/api/products'
+
+import { CATEGORIES } from '@/constants/lookups'
 export default {
   name: 'ComponentPlayground',
 
@@ -137,7 +139,7 @@ export default {
 
   computed: {
     categories() {
-      return this.$store.state.lookups.categories
+      return CATEGORIES
     },
 
     formState() {

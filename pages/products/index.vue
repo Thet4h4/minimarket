@@ -75,6 +75,7 @@
 
 <script>
 import { getProductPage } from '@/api/products'
+import { CATEGORIES } from '@/constants/lookups'
 
 const SEARCH_DELAY = 400
 const PAGE_SIZE = 12
@@ -117,7 +118,7 @@ const SORT_OPTIONS = [
 ]
 
 export default {
-  async asyncData({ $api, query, error, store }) {
+  async asyncData({ $api, query, error }) {
     const requestedPage = Number(query.page)
 
     const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
@@ -128,9 +129,8 @@ export default {
       return item.sort === query.sort && item.order === query.order
     })
 
-    const categories = store.state.lookups.categories
 
-    const isValidCategory = categories.some((item) => item.name === query.category)
+    const isValidCategory = CATEGORIES.some((item) => item.name === query.category)
 
     const category = isValidCategory ? query.category : undefined
 
@@ -166,7 +166,7 @@ export default {
 
   computed: {
     categories() {
-      return this.$store.state.lookups.categories
+      return CATEGORIES
     },
 
     selectedCategory() {
