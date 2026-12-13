@@ -109,8 +109,8 @@ const ACTIONS = [
 ]
 
 export default {
-  layout: 'admin',
   components: { ProductForm },
+  layout: 'admin',
   data() {
     return {
       form_open: false,

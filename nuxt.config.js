@@ -26,8 +26,8 @@ export default {
     ],
   },
   publicRuntimeConfig: {
-    apiBaseURL: process.env.API_BASE_URL,
-    apiTimeout: Number(process.env.API_TIMEOUT || 15000),
+    apiBaseURL: 'https://api.qaautomationlabs.com/v1',
+    apiTimeout: 15000,
   },
   css: ['@mdi/font/css/materialdesignicons.css', '@/assets/css/main.css'],
 
@@ -49,7 +49,6 @@ export default {
   modules: ['@nuxtjs/axios'],
 
   axios: {
-    baseURL: 'http://127.0.0.1:3001',
     proxyHeaders: false,
   },
 
