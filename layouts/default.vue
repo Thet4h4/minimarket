@@ -221,6 +221,16 @@ export default {
       }
     },
   },
+  mounted() {
+    console.log(
+      'Roles:',
+      this.$store.getters.roles.map((role) => role.name)
+    )
+
+    console.log('Permissions:', this.$store.getters.permissions)
+
+    console.log('Admin Access:', this.$store.getters.canAccessAdmin)
+  },
 }
 </script>
 

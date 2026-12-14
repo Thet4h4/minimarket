@@ -33,3 +33,9 @@ export const ADMIN_PAGE_PERMISSIONS = {
   '/admin/users': PERMISSIONS.USERS.INDEX,
   '/admin/orders': PERMISSIONS.BASKETS.INDEX,
 }
+
+export const ROLES = {
+  CUSTOMER: '5246f14d-1906-4e34-a412-8fb689d20f23',
+  COLLEAGUE: '6366f14d-1906-4e34-a412-8fb689d20f23',
+  ADMIN: '791d1b02-3610-4177-9051-eb7ae6b72def',
+}
