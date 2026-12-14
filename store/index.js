@@ -1,7 +1,7 @@
 import { loginWithApi, register, getCurrentUser, logoutFromApi } from '@/api/auth'
 import { CART_RESULT_CODES } from '@/constants/cart'
 import { isProductAvailable } from '@/utils/product'
-
+import { ADMIN_PAGE_PERMISSIONS } from '@/constants/permissions'
 export const state = () => ({
   cart: [],
 
@@ -32,6 +32,47 @@ export const getters = {
   },
   isAdmin(state) {
     return Boolean(state.token && state.user?.roles?.some((role) => role.name === 'مدیر سایت'))
+  },
+
+  roles(state) {
+    return state.user?.roles || []
+  },
+  permissions(state, getters) {
+    const permissions = getters.roles
+      .flatMap((role) => role.actions || [])
+      .map((action) => action.alias)
+      .filter(Boolean)
+
+    return [...new Set(permissions)]
+  },
+  hasPermission(state, getters) {
+    return (permission) => {
+      return getters.isAuthenticated && getters.permissions.includes(permission)
+    }
+  },
+  hasRole(state, getters) {
+    return (roleId) => {
+      return getters.isAuthenticated && getters.roles.some((role) => role.id === roleId)
+    }
+  },
+  canAccessAdmin(state, getters) {
+    return Object.values(ADMIN_PAGE_PERMISSIONS).some((permission) =>
+      getters.hasPermission(permission)
+    )
+  },
+
+  canAccessAdminPage(state, getters) {
+    return (path) => {
+      const normalizedPath = path.replace(/\/+$/, '')
+
+      if (normalizedPath === '/admin') {
+        return getters.canAccessAdmin
+      }
+
+      const permission = ADMIN_PAGE_PERMISSIONS[normalizedPath]
+
+      return Boolean(permission && getters.hasPermission(permission))
+    }
   },
 }
 

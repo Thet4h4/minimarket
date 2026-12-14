@@ -9,36 +9,32 @@
 
       <v-divider />
 
-      <v-list nav dense class="pa-3">
-        <v-list-item to="/admin" exact color="primary">
-          <v-list-item-icon>
-            <v-icon>mdi-view-dashboard-outline</v-icon>
-          </v-list-item-icon>
-
-          <v-list-item-title> Dashboard </v-list-item-title>
-        </v-list-item>
-
-        <v-list-item v-for="item in sections" :key="item.path" :to="item.path" color="primary">
+      <v-list nav dense>
+        <v-list-item v-for="item in visibleNavItems" :key="item.to" :to="item.to" exact link>
           <v-list-item-icon>
             <v-icon>{{ item.icon }}</v-icon>
           </v-list-item-icon>
 
-          <v-list-item-title>
-            {{ item.title }}
-          </v-list-item-title>
+          <v-list-item-content>
+            <v-list-item-title>
+              {{ item.title }}
+            </v-list-item-title>
+          </v-list-item-content>
         </v-list-item>
       </v-list>
 
       <template #append>
         <v-divider />
 
-        <v-list nav dense class="pa-3">
-          <v-list-item to="/">
+        <v-list nav>
+          <v-list-item :disabled="logout_loading" @click="handleLogout">
             <v-list-item-icon>
-              <v-icon>mdi-arrow-left</v-icon>
+              <v-icon color="error">mdi-logout</v-icon>
             </v-list-item-icon>
 
-            <v-list-item-title> Back to Store </v-list-item-title>
+            <v-list-item-content>
+              <v-list-item-title class="error--text"> Logout </v-list-item-title>
+            </v-list-item-content>
           </v-list-item>
         </v-list>
       </template>
@@ -74,7 +70,7 @@
 
 <script>
 import { ADMIN_SECTIONS } from '@/constants/admin'
-
+import { ADMIN_NAV_ITEMS } from '@/constants/admin'
 export default {
   middleware: 'admin',
 
@@ -82,6 +78,7 @@ export default {
     return {
       drawer: null,
       ready: false,
+      logout_loading: false,
     }
   },
 
@@ -100,6 +97,9 @@ export default {
 
     isAuthenticated() {
       return this.$store.getters.isAuthenticated
+    },
+    visibleNavItems() {
+      return ADMIN_NAV_ITEMS.filter((item) => this.$store.getters.canAccessAdminPage(item.to))
     },
   },
 
@@ -127,6 +127,19 @@ export default {
           statusCode: 403,
           message: 'Access denied.',
         })
+      }
+    },
+    async handleLogout() {
+      if (this.logout_loading) return
+
+      this.logout_loading = true
+
+      try {
+        await this.$store.dispatch('logout')
+      } catch {
+        // Local authentication has already been cleared.
+      } finally {
+        this.logout_loading = false
       }
     },
   },

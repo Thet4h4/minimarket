@@ -45,88 +45,69 @@
           </v-btn>
 
           <!-- Profile Dropdown -->
-          <v-menu
-            v-else
-            open-on-hover
-            open-on-click
-            offset-y
-            bottom
-            left
-            :open-delay="100"
-            :close-delay="200"
-            min-width="280"
-            content-class="profile-dropdown"
-          >
+          <v-menu v-else open-on-hover open-on-click offset-y bottom left>
             <template #activator="{ on, attrs }">
-              <button
-                type="button"
-                class="profile-trigger"
-                aria-label="Account menu"
-                v-bind="attrs"
-                v-on="on"
-              >
-                <v-avatar size="38" color="primary lighten-5">
-                  <v-icon color="primary"> mdi-account-outline </v-icon>
+              <button class="profile-trigger" v-bind="attrs" v-on="on">
+                <v-avatar size="36" color="primary">
+                  <v-icon dark>mdi-account</v-icon>
                 </v-avatar>
 
                 <div class="user-details">
-                  <span class="user-label"> Welcome back </span>
+                  <span class="user-label">Welcome back</span>
 
                   <span class="user-email">
                     {{ displayName }}
                   </span>
                 </div>
 
-                <v-icon small color="grey"> mdi-chevron-down </v-icon>
+                <v-icon small>mdi-chevron-down</v-icon>
               </button>
             </template>
 
-            <v-card flat>
-              <!-- Profile Header -->
-              <div class="profile-menu-header">
-                <v-avatar size="48" color="primary lighten-5" class="mb-3">
-                  <v-icon color="primary" size="28"> mdi-account-outline </v-icon>
-                </v-avatar>
-
+            <v-card min-width="240">
+              <div class="pa-4">
                 <div class="profile-name">
                   {{ displayName }}
                 </div>
 
                 <div class="profile-email">
-                  {{ username }}
+                  {{ user.username }}
                 </div>
 
-                <v-chip small outlined :color="isAdmin ? 'primary' : 'grey'" class="mt-3">
-                  <v-icon left small>
-                    {{ isAdmin ? 'mdi-shield-account-outline' : 'mdi-account-outline' }}
-                  </v-icon>
+                <v-chip v-if="isAdmin" class="mt-2" color="primary" small label>
+                  <v-icon left small> mdi-shield-check-outline </v-icon>
 
-                  {{ isAdmin ? 'Administrator' : 'Customer' }}
+                  Administrator
                 </v-chip>
               </div>
 
               <v-divider />
 
-              <!-- Profile Actions -->
-              <v-list dense nav class="pa-2">
-                <v-list-item v-if="isAdmin" to="/admin" color="primary" class="profile-menu-item">
+              <v-list nav dense>
+                <!-- User Panel -->
+                <v-list-item to="/account" link>
                   <v-list-item-icon>
-                    <v-icon color="primary"> mdi-view-dashboard-outline </v-icon>
+                    <v-icon>mdi-account-outline</v-icon>
+                  </v-list-item-icon>
+
+                  <v-list-item-title> My Account </v-list-item-title>
+                </v-list-item>
+
+                <!-- Admin Panel -->
+                <v-list-item v-if="canAccessAdmin" to="/admin" link>
+                  <v-list-item-icon>
+                    <v-icon>mdi-shield-account-outline</v-icon>
                   </v-list-item-icon>
 
                   <v-list-item-title> Admin Panel </v-list-item-title>
-
-                  <v-icon small color="grey"> mdi-chevron-right </v-icon>
                 </v-list-item>
-              </v-list>
 
-              <v-divider v-if="isAdmin" />
+                <v-divider class="my-2" />
 
-              <!-- Logout -->
-              <v-list dense nav class="pa-2">
-                <v-list-item class="profile-menu-item logout-item" @click="handleLogout">
+                <!-- Logout -->
+                <v-list-item @click="handleLogout">
                   <v-list-item-icon>
-                    <v-icon color="error"> mdi-logout </v-icon>
+                    <v-icon color="error">mdi-logout</v-icon>
                   </v-list-item-icon>
 
                   <v-list-item-title class="error--text"> Logout </v-list-item-title>
@@ -221,6 +202,9 @@ export default {
       const fullName = [this.user.first_name, this.user.last_name].filter(Boolean).join(' ')
 
       return fullName || this.user.username || 'User'
+    },
+    canAccessAdmin() {
+      return this.$store.getters.canAccessAdmin
     },
   },
 
