@@ -13,13 +13,13 @@
 
           <v-form ref="loginForm" @submit.prevent="handleLogin">
             <BaseInput
-              id="login-email"
-              v-model="email"
-              label="Email"
-              type="email"
-              autocomplete="email"
-              prepend-inner-icon="mdi-email-outline"
-              rules="email"
+              id="login-username"
+              v-model="username"
+              label="Username"
+              type="text"
+              autocomplete="username"
+              prepend-inner-icon="mdi-account-outline"
+              rules="required"
               :disabled="loading"
               required
             />
@@ -32,7 +32,7 @@
               autocomplete="current-password"
               prepend-inner-icon="mdi-lock-outline"
               :append-icon="show_password ? 'mdi-eye-off' : 'mdi-eye'"
-              rules="password"
+              rules="required"
               :disabled="loading"
               required
               @click:append="show_password = !show_password"
@@ -72,7 +72,7 @@ export default {
 
   data() {
     return {
-      email: '',
+      username: '',
       password: '',
       show_password: false,
       loading: false,
@@ -82,6 +82,8 @@ export default {
 
   methods: {
     async handleLogin() {
+      if (this.loading) return
+
       const isValid = this.$refs.loginForm.validate()
 
       if (!isValid) return
@@ -91,13 +93,13 @@ export default {
 
       try {
         await this.$store.dispatch('login', {
-          email: this.email,
+          username: this.username.trim(),
           password: this.password,
         })
 
         this.$router.push('/')
       } catch (error) {
-        this.error_message = error.response?.data?.message || 'Login failed.'
+        this.error_message = error.response?.data?.message || error.message || 'Login failed.'
       } finally {
         this.loading = false
       }

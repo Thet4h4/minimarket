@@ -1,7 +1,15 @@
 export const loginWithApi = async (api, credentials) => {
-  const response = await api.$post('/auth/login', credentials)
+  const formData = new FormData()
 
-  return response.data
+  formData.append('username', credentials.username)
+  formData.append('password', credentials.password)
+
+  const response = await api.$post('/auth/login', formData)
+
+  return {
+    token: response.data.Authorization,
+    user: response.data.user,
+  }
 }
 
 export const register = async (api, userData) => {
@@ -25,11 +33,16 @@ export const refreshAccessToken = async (api, refreshToken) => {
 }
 
 export const getCurrentUser = async (api) => {
-  const response = await api.$get('/auth/me')
+  const response = await api.$post('/auth/user')
 
-  return response.data.user || response.data
+  const user = response.data?.user || response.data
+
+  if (!user?.id) {
+    throw new Error('Invalid user response.')
+  }
+
+  return user
 }
-
 export const logoutFromApi = (api, token) => {
   return api.$post(
     '/auth/logout',
