@@ -26,22 +26,22 @@ export default {
     ],
   },
   publicRuntimeConfig: {
-    apiBaseURL: 'https://api.qaautomationlabs.com/v1',
+    apiBaseURL: 'https://sehregoli-test-api.sifb.ir/api/v1',
     apiTimeout: 15000,
   },
   css: ['@mdi/font/css/materialdesignicons.css', '@/assets/css/main.css'],
 
   plugins: [
+    '@/plugins/api.js',
     {
       src: '@/plugins/auth-persistence.js',
       mode: 'client',
     },
     {
-      src: '~/plugins/cart-persistence.js',
+      src: '@/plugins/cart-persistence.js',
       mode: 'client',
     },
-    '~/plugins/helper.js',
-    '@/plugins/api.js',
+    '@/plugins/helper.js',
   ],
 
   buildModules: ['@nuxtjs/vuetify', '@nuxtjs/eslint-module'],

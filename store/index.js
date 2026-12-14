@@ -8,8 +8,6 @@ export const state = () => ({
   // Authentication
   user: null,
   token: null,
-  refresh_token: null,
-  expires_at: null,
 })
 
 export const getters = {
@@ -33,7 +31,7 @@ export const getters = {
     return Boolean(state.token)
   },
   isAdmin(state) {
-    return Boolean(state.token && state.user?.role === 'admin')
+    return Boolean(state.token && state.user?.roles?.some((role) => role.name === 'مدیر سایت'))
   },
 }
 
@@ -75,28 +73,14 @@ export const mutations = {
     state.cart = []
   },
 
-  SET_AUTH(
-    state,
-    { user, token, refresh_token: refreshToken = null, expires_at: expiresAt = null }
-  ) {
+  SET_AUTH(state, { user, token }) {
     state.user = user
     state.token = token
-    state.refresh_token = refreshToken
-    state.expires_at = expiresAt
   },
 
   CLEAR_AUTH(state) {
     state.user = null
     state.token = null
-    state.refresh_token = null
-    state.expires_at = null
-  },
-  SET_TOKENS(state, response) {
-    state.token = response.accessToken
-
-    state.refresh_token = response.refreshToken || state.refresh_token
-
-    state.expires_at = Date.now() + response.expiresIn * 1000
   },
 
   SET_USER(state, user) {
@@ -228,16 +212,15 @@ export const actions = {
   },
 
   async login({ commit }, credentials) {
-    const response = await loginWithApi(this.$api, credentials)
+    const { token, user } = await loginWithApi(this.$api, credentials)
 
-    commit('SET_AUTH', {
-      user: response.user,
-      token: response.accessToken,
-      refresh_token: response.refreshToken,
-      expires_at: Date.now() + response.expiresIn * 1000,
-    })
+    if (!token || !user) {
+      throw new Error('Invalid login response.')
+    }
 
-    return response.user
+    commit('SET_AUTH', { token, user })
+
+    return user
   },
 
   async register(context, userData) {
@@ -246,10 +229,13 @@ export const actions = {
 
   async fetchCurrentUser({ state, commit }) {
     const token = state.token
+
+    if (!token) return null
+
     const user = await getCurrentUser(this.$api)
 
-    if (!state.token || !token || state.user?.id !== user.id) {
-      throw new Error('Authentication session changed.')
+    if (state.token !== token) {
+      return null
     }
 
     commit('SET_USER', user)

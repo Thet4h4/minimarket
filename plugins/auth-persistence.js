@@ -1,19 +1,23 @@
-const AUTH_STORAGE_KEY = 'minimarket-auth-v2'
+const AUTH_STORAGE_KEY = 'minimarket-sehregoli-auth-v1'
 
-export default ({ store }) => {
+export default async ({ store }) => {
+  // Restore authentication
+
   try {
     const savedAuth = sessionStorage.getItem(AUTH_STORAGE_KEY)
 
     if (savedAuth) {
       const auth = JSON.parse(savedAuth)
 
-      if (auth.token && auth.refresh_token && auth.user) {
+      if (auth.token && auth.user) {
         store.commit('SET_AUTH', auth)
       }
     }
   } catch {
     // Storage may be unavailable.
   }
+
+  // Persist authentication
 
   store.subscribe((mutation, state) => {
     try {
@@ -23,14 +27,12 @@ export default ({ store }) => {
         return
       }
 
-      if (['SET_AUTH', 'SET_TOKENS', 'SET_USER'].includes(mutation.type)) {
+      if (['SET_AUTH', 'SET_USER'].includes(mutation.type)) {
         sessionStorage.setItem(
           AUTH_STORAGE_KEY,
           JSON.stringify({
             user: state.user,
             token: state.token,
-            refresh_token: state.refresh_token,
-            expires_at: state.expires_at,
           })
         )
       }
@@ -38,4 +40,14 @@ export default ({ store }) => {
       // Storage may be unavailable.
     }
   })
+
+  // Validate authentication
+
+  if (store.state.token) {
+    try {
+      await store.dispatch('fetchCurrentUser')
+    } catch {
+      // Unauthorized responses are handled by the interceptor.
+    }
+  }
 }

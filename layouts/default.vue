@@ -73,7 +73,7 @@
                   <span class="user-label"> Welcome back </span>
 
                   <span class="user-email">
-                    {{ user.email }}
+                    {{ displayName }}
                   </span>
                 </div>
 
@@ -89,11 +89,11 @@
                 </v-avatar>
 
                 <div class="profile-name">
-                  {{ user.name || user.email }}
+                  {{ displayName }}
                 </div>
 
                 <div class="profile-email">
-                  {{ user.email }}
+                  {{ username }}
                 </div>
 
                 <v-chip small outlined :color="isAdmin ? 'primary' : 'grey'" class="mt-3">
@@ -216,6 +216,11 @@ export default {
 
     user() {
       return this.$store.state.user || {}
+    },
+    displayName() {
+      const fullName = [this.user.first_name, this.user.last_name].filter(Boolean).join(' ')
+
+      return fullName || this.user.username || 'User'
     },
   },
 
