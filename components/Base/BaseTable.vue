@@ -132,13 +132,14 @@
               <td v-for="header in columns" :key="header.value" :style="{ minWidth: header.width }">
                 <div v-if="header.value === 'actions'" class="row-actions">
                   <button
-                    v-for="action in actions"
+                    v-for="action in resolvedActions"
                     :key="action.name"
                     type="button"
                     class="icon-button"
                     :aria-label="action.label || action.name"
                     :title="action.label || action.name"
-                    @click="$emit(action.name, item)"
+                    :disabled="action.disabled"
+                    @click="handleAction(action, item)"
                   >
                     <v-icon small :color="action.color || 'secondary'">{{ action.icon }}</v-icon>
                   </button>
@@ -161,19 +162,21 @@
     </div>
 
     <div class="footer">
-      <label
-        >Rows per page:
+      <label v-if="pageSizeSelectable">
+        Rows per page:
         <select :value="items_per_page" @change="changePageSize(Number($event.target.value))">
           <option v-for="size in pageSizes" :key="size" :value="size">{{ size }}</option>
         </select>
       </label>
+      <span v-else>Rows per page: {{ effectivePageSize }}</span>
+
       <div class="pagination">
-        <span
-          >{{ total ? (page - 1) * items_per_page + 1 : 0 }}–{{
-            Math.min(page * items_per_page, total)
+        <span>
+          {{ total ? (page - 1) * effectivePageSize + 1 : 0 }}–{{
+            Math.min(page * effectivePageSize, total)
           }}
-          of {{ total }}</span
-        >
+          of {{ total }}
+        </span>
         <button
           type="button"
           class="icon-button"
@@ -205,6 +208,13 @@ import BaseSelect from '@/components/Base/BaseSelect.vue'
 
 const FETCH_LIMIT = 100
 const MAX_CLIENT_ROWS = 2000
+
+const DEFAULT_ACTIONS = {
+  view: { label: 'View', icon: 'mdi-eye-outline', color: 'secondary' },
+  edit: { label: 'Edit', icon: 'mdi-pencil-outline', color: 'primary' },
+  delete: { label: 'Delete', icon: 'mdi-delete-outline', color: 'error' },
+}
+
 const JALALI_FORMAT = new Intl.DateTimeFormat('fa-IR', {
   calendar: 'persian',
   numberingSystem: 'latn',
@@ -219,6 +229,7 @@ export default {
   components: { BaseInput, BaseAutoComplete, BaseSelect },
   props: {
     url: { type: String, default: '' },
+    method: { type: String, default: 'GET' },
     headers: { type: Array, default: () => [] },
     items: { type: Array, default: () => [] },
     params: { type: Object, default: () => ({}) },
@@ -229,16 +240,19 @@ export default {
       default: 10,
       validator: (v) => Number.isInteger(v) && v > 0 && v <= 100,
     },
+    pageSizeSelectable: { type: Boolean, default: true },
     searchable: { type: Boolean, default: true },
     selectable: { type: Boolean, default: false },
     value: { type: Array, default: () => [] },
     actions: { type: Array, default: () => [] },
+    requestMapper: { type: Function, default: null },
     responseMapper: { type: Function, default: null },
   },
   data() {
     return {
       remote_items: [],
       remote_total: 0,
+      remote_page_size: null,
       is_loading: false,
       error_message: '',
       search: '',
@@ -259,6 +273,12 @@ export default {
     },
     isLoading() {
       return this.loading || this.is_loading
+    },
+    resolvedActions() {
+      return this.actions.map((action) => ({
+        ...DEFAULT_ACTIONS[action.name],
+        ...action,
+      }))
     },
     columns() {
       return this.actions.length && !this.headers.some((h) => h.value === 'actions')
@@ -285,8 +305,10 @@ export default {
     },
     filteredItems() {
       let items = [...(this.isRemote ? this.remote_items : this.items)]
+
       if (!this.isRemote && this.searchable && this.applied_search) {
         const headers = this.searchHeader ? [this.searchHeader] : this.headers
+
         items = items.filter((item) =>
           headers.some((h) =>
             String(this.cellValue(h, item) ?? '')
@@ -295,10 +317,14 @@ export default {
           )
         )
       }
+
       const filters = this.activeFilters.filter((h) => !this.isRemote || !h.filter.server)
+
       items = items.filter((item) => filters.every((h) => this.matchesFilter(h, item)))
+
       if (this.clientMode && this.sort_by) {
         const header = this.headers.find((h) => h.value === this.sort_by)
+
         if (header)
           items.sort((a, b) => {
             const first = this.cellValue(header, a)
@@ -309,22 +335,28 @@ export default {
                 : String(first ?? '').localeCompare(String(second ?? ''), undefined, {
                     numeric: true,
                   })
+
             return this.sort_desc ? -result : result
           })
       }
+
       return items
     },
     total() {
       return this.clientMode ? this.filteredItems.length : this.remote_total
     },
+    effectivePageSize() {
+      return !this.clientMode && this.remote_page_size ? this.remote_page_size : this.items_per_page
+    },
     pageCount() {
-      return Math.max(1, Math.ceil(this.total / this.items_per_page))
+      return Math.max(1, Math.ceil(this.total / this.effectivePageSize))
     },
     pageSizes() {
       return [...new Set([5, 10, 25, 50, 100, this.pageSize])].sort((a, b) => a - b)
     },
     rows() {
       if (!this.clientMode) return this.remote_items
+
       const start = (this.page - 1) * this.items_per_page
       return this.filteredItems.slice(start, start + this.items_per_page)
     },
@@ -336,11 +368,14 @@ export default {
     },
     requestParams() {
       const filters = {}
+
       this.activeFilters.forEach((h) => {
         if (h.filter.server) filters[h.filter.param || h.value] = this.applied_filters[h.value]
       })
+
       const header = this.headers.find((h) => h.value === this.sort_by)
       const sort = !this.hybridMode && header ? header.sortKey || header.value : undefined
+
       return {
         ...this.params,
         ...filters,
@@ -352,13 +387,16 @@ export default {
       }
     },
     requestKey() {
-      return this.isRemote ? JSON.stringify([this.url, this.hybridMode, this.requestParams]) : ''
+      return this.isRemote
+        ? JSON.stringify([this.url, this.method, this.hybridMode, this.requestParams])
+        : ''
     },
   },
   watch: {
     url() {
       this.remote_items = []
       this.remote_total = 0
+      this.remote_page_size = null
       this.clearFilters()
     },
     params: {
@@ -396,6 +434,15 @@ export default {
     hasValue(value) {
       return value != null && String(value).trim() !== ''
     },
+    handleAction(action, item) {
+      if (action.disabled) return
+
+      if (typeof action.handler === 'function') {
+        return action.handler(item)
+      }
+
+      this.$emit(action.name, item)
+    },
     filterComponent(header) {
       return (
         { autocomplete: 'BaseAutoComplete', select: 'BaseSelect' }[header.filter.type] ||
@@ -411,6 +458,7 @@ export default {
         placeholder: filter.placeholder || header.text,
         'aria-label': `Filter ${header.text}`,
       }
+
       return ['autocomplete', 'select'].includes(filter.type)
         ? {
             ...props,
@@ -426,6 +474,7 @@ export default {
     },
     changeFilter(header, value) {
       this.$set(this.filter_values, header.value, value)
+
       if (['autocomplete', 'select', 'toggle'].includes(header.filter.type)) this.applyFilters()
       else this.scheduleFilters()
     },
@@ -456,6 +505,7 @@ export default {
       const current = options.findIndex(
         (option) => option.value === (this.filter_values[header.value] ?? null)
       )
+
       if (options.length) this.changeFilter(header, options[(current + 1) % options.length].value)
     },
     normalizeDigits(value) {
@@ -466,7 +516,9 @@ export default {
     matchesFilter(header, item) {
       const value = this.cellValue(header, item)
       const filter = this.applied_filters[header.value]
+
       if (value == null) return false
+
       switch (header.filter.type) {
         case 'date':
           return this.jalaliDate(value).startsWith(this.normalizeDigits(filter).trim())
@@ -482,18 +534,24 @@ export default {
     },
     jalaliDate(value) {
       if (value == null || value === '') return '-'
+
       const date = new Date(value)
+
       if (Number.isNaN(date.getTime())) return '-'
+
       const parts = JALALI_FORMAT.formatToParts(date)
+
       return ['year', 'month', 'day']
         .map((type) => parts.find((p) => p.type === type).value)
         .join('/')
     },
     formatCell(header, item) {
       const value = this.cellValue(header, item)
+
       if (value == null) return '-'
       if (typeof header.format === 'function') return header.format(value, item)
       if (header.format === 'jalali') return this.jalaliDate(value)
+
       if (header.format === 'currency') {
         try {
           return new Intl.NumberFormat('en-US', {
@@ -504,6 +562,7 @@ export default {
           return String(value)
         }
       }
+
       return header.labels?.[value] ?? value
     },
     statusClass(header, value) {
@@ -533,6 +592,7 @@ export default {
         this.sort_by = ''
         this.sort_desc = false
       }
+
       this.page = 1
     },
     changePageSize(size) {
@@ -546,6 +606,7 @@ export default {
     },
     selectRow(item) {
       const key = this.read(item, this.itemKey)
+
       this.$emit(
         'input',
         this.isSelected(item)
@@ -556,10 +617,18 @@ export default {
     selectPage(event) {
       const keys = new Set(this.rows.map((item) => this.read(item, this.itemKey)))
       const rest = this.value.filter((item) => !keys.has(this.read(item, this.itemKey)))
+
       this.$emit('input', event.target.checked ? [...rest, ...this.rows] : rest)
     },
     async fetchPage(url, params) {
-      const response = await this.$api.$get(url, { params })
+      const request = this.requestMapper ? this.requestMapper(params) : { params }
+
+      const response = await this.$api.$request({
+        ...request,
+        url,
+        method: this.method,
+      })
+
       const result = this.responseMapper
         ? this.responseMapper(response)
         : {
@@ -569,8 +638,12 @@ export default {
               response.pagination?.totalItems ??
               response.pagination?.totalRecords ??
               response.pagination?.totalCount,
+            pageSize: response.pagination?.pageSize,
           }
+
       const total = Number(result.total)
+      const pageSize = Number(result.pageSize)
+
       if (
         !Array.isArray(result.items) ||
         result.total == null ||
@@ -578,33 +651,53 @@ export default {
         total < 0
       )
         throw new Error('Invalid table response.')
-      return { items: result.items, total }
+
+      return {
+        items: result.items,
+        total,
+        pageSize: Number.isSafeInteger(pageSize) && pageSize > 0 ? pageSize : null,
+      }
     },
     async refresh() {
       if (!this.isRemote) return
+
       const id = ++this.request_id
       const key = this.requestKey
       const url = this.url
       const params = this.requestParams
       const hybrid = this.hybridMode
+
+      // Ignore stale responses.
       const current = () => id === this.request_id && key === this.requestKey
+
       this.is_loading = true
       this.error_message = ''
+
       try {
         if (!/^\/[a-zA-Z0-9][a-zA-Z0-9/_-]*$/.test(url)) throw new Error('Invalid API path.')
+
         const result = await this.fetchPage(url, params)
+
         if (!current()) return
+
+        // Collect all pages for local filters.
         if (hybrid) {
           if (result.total > MAX_CLIENT_ROWS)
             throw new Error('Too many records. Narrow your search first.')
+
           for (let page = 2; result.items.length < result.total; page++) {
             const next = await this.fetchPage(url, { ...params, page })
+
             if (!current()) return
+
             if (!next.items.length || next.total !== result.total)
               throw new Error('Inconsistent paginated response.')
+
             result.items = [...result.items, ...next.items]
           }
+
           const keys = result.items.map((item) => this.read(item, this.itemKey))
+
           if (
             keys.length !== result.total ||
             keys.some((v) => v == null) ||
@@ -612,19 +705,27 @@ export default {
           )
             throw new Error('Inconsistent paginated response.')
         }
+
         this.remote_items = result.items
         this.remote_total = result.total
+        this.remote_page_size = result.pageSize
+
         if (this.page > this.pageCount) {
           this.page = this.pageCount
+
           if (!this.clientMode) return
         }
+
         this.$emit('loaded', result)
       } catch (error) {
         if (!current()) return
+
         this.remote_items = []
         this.remote_total = 0
+        this.remote_page_size = null
         this.error_message =
           error.response?.data?.message || error.message || 'Failed to load records.'
+
         this.$emit('load-error', error)
       } finally {
         if (id === this.request_id) this.is_loading = false
@@ -635,8 +736,6 @@ export default {
 </script>
 
 <style scoped>
-/* Container */
-
 .base-table {
   width: 100%;
   max-width: 100%;
@@ -651,8 +750,6 @@ export default {
   width: 100%;
   overflow-x: auto;
 }
-
-/* Table */
 
 .data-table {
   width: max-content;
@@ -687,8 +784,6 @@ export default {
   background: #f0f8f3;
 }
 
-/* Headers & Filters */
-
 .header-content {
   display: flex;
   flex-direction: column;
@@ -720,8 +815,6 @@ export default {
   background: #fff;
   border-radius: 6px;
 }
-
-/* Toolbar & Footer */
 
 .toolbar,
 .footer {
@@ -773,8 +866,6 @@ export default {
   border-radius: 5px;
 }
 
-/* Buttons */
-
 .sort-button,
 .icon-button {
   display: inline-flex;
@@ -809,8 +900,6 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* Status */
-
 .filter-toggle,
 .status-pill {
   display: inline-flex;
@@ -843,8 +932,6 @@ button:disabled {
   color: #dc2626;
 }
 
-/* Loading & Error */
-
 .data-table .table-message {
   padding: 40px;
   text-align: center;
@@ -857,8 +944,6 @@ button:disabled {
   color: #dc2626;
   font-size: 13px;
 }
-
-/* Common */
 
 input[type='checkbox'] {
   accent-color: #2f9e6b;

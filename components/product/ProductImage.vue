@@ -1,23 +1,27 @@
 <template>
-  <v-img
-    :src="hasImage ? src : undefined"
-    :alt="alt"
-    :height="height"
-    :aspect-ratio="aspectRatio"
-    :contain="contain"
-    class="product-image"
-    @error="handleImageError"
-  >
-    <div v-if="!hasImage" class="product-image-placeholder">
-      <v-icon size="56" color="primary"> mdi-shopping-outline </v-icon>
+  <div class="product-image" :style="imageStyle">
+    <v-img
+      v-if="hasImage"
+      :key="src"
+      :src="src"
+      :alt="alt"
+      :contain="contain"
+      class="product-image-content"
+      @error="image_failed = true"
+    />
 
-      <span class="product-image-brand"> MiniMarket </span>
+    <div v-else class="product-placeholder">
+      <v-icon size="52" color="#48765a"> mdi-shopping-outline </v-icon>
+
+      <span class="placeholder-brand"> MiniMarket </span>
     </div>
-  </v-img>
+  </div>
 </template>
 
 <script>
 export default {
+  name: 'ProductImage',
+
   props: {
     src: {
       type: String,
@@ -36,7 +40,7 @@ export default {
 
     aspectRatio: {
       type: [String, Number],
-      default: undefined,
+      default: 4 / 3,
     },
 
     contain: {
@@ -55,6 +59,20 @@ export default {
     hasImage() {
       return Boolean(this.src) && !this.image_failed
     },
+
+    imageStyle() {
+      if (this.height != null) {
+        const height = String(this.height)
+
+        return {
+          height: /^\d+(\.\d+)?$/.test(height) ? `${height}px` : height,
+        }
+      }
+
+      return {
+        aspectRatio: String(this.aspectRatio),
+      }
+    },
   },
 
   watch: {
@@ -62,34 +80,39 @@ export default {
       this.image_failed = false
     },
   },
-
-  methods: {
-    handleImageError() {
-      this.image_failed = true
-    },
-  },
 }
 </script>
 
 <style scoped>
 .product-image {
-  background-color: #f5f6f8;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #edf2ed;
 }
 
-.product-image-placeholder {
+.product-image-content {
+  flex: 1;
   width: 100%;
-  height: 100%;
+  min-width: 0;
+}
+
+.product-placeholder {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  background: linear-gradient(145deg, #f2f6f1, #e7eee6);
 }
 
-.product-image-brand {
-  font-size: 18px;
+.placeholder-brand {
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 1px;
-  color: #64748b;
+  color: #48765a;
 }
 </style>

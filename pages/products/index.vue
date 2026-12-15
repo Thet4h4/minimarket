@@ -1,272 +1,130 @@
 <template>
-  <v-container class="py-10">
-    <div class="mb-8">
-      <h1 class="text-h4 font-weight-bold">Our Products</h1>
+  <v-container class="products-page py-10">
+    <div class="page-header mb-8">
+      <span class="page-eyebrow"> OUR COLLECTION </span>
 
-      <p class="grey--text mt-2">Discover our latest products and find what you need.</p>
+      <h1>Our Products</h1>
+
+      <p>Discover our selection of products.</p>
     </div>
 
-    <v-row class="mb-6">
-      <v-col cols="12" md="4">
-        <BaseInput
-          id="product-search"
-          v-model="search"
-          label="Search products"
-          placeholder="Enter product name..."
-          prepend-inner-icon="mdi-magnify"
-          dense
-          clearable
-          hide-details
-        />
-      </v-col>
+    <v-divider class="mb-6" />
 
-      <v-col cols="12" md="4">
-        <BaseSelect
-          id="product-category"
-          :value="selectedCategory"
-          :items="categories"
-          item-text="name"
-          item-value="name"
-          label="Category"
-          placeholder="All categories"
-          dense
-          clearable
-          hide-details
-          @input="changeCategory"
-        />
-      </v-col>
+    <div v-if="loading" class="text-center py-16">
+      <v-progress-circular indeterminate size="40" color="primary" />
+    </div>
 
-      <v-col cols="12" md="4">
-        <BaseSelect
-          id="product-sort"
-          :value="selectedSort"
-          :items="sortOptions"
-          label="Sort by"
-          dense
-          hide-details
-          @input="changeSort"
-        />
-      </v-col>
-    </v-row>
+    <v-alert v-else-if="error_message" type="error" outlined>
+      {{ error_message }}
 
-    <v-row v-if="products.length">
-      <v-col v-for="product in products" :key="product.id" cols="12" sm="6" md="4" lg="3">
-        <ProductCard :product="product" />
-      </v-col>
-    </v-row>
+      <v-btn text small @click="loadProducts(current_page)"> Retry </v-btn>
+    </v-alert>
 
-    <v-card v-else outlined class="pa-10 text-center">
-      <v-icon size="60" color="grey lighten-1"> mdi-package-variant </v-icon>
+    <div v-else>
+      <p class="products-count mb-6">{{ total }} products</p>
 
-      <h2 class="text-h6 mt-4">No products found</h2>
+      <v-row v-if="products.length">
+        <v-col v-for="product in products" :key="product.id" cols="12" sm="6" md="4" lg="3">
+          <ProductCard :product="product" />
+        </v-col>
+      </v-row>
 
-      <p class="grey--text mt-2">Try changing your search or filters.</p>
-    </v-card>
+      <v-card v-else flat outlined class="text-center pa-12">
+        <v-icon size="60" color="grey lighten-1"> mdi-package-variant </v-icon>
+
+        <h2 class="text-h6 mt-4">No products found</h2>
+      </v-card>
+    </div>
 
     <v-pagination
-      v-if="pagination.totalPages > 1"
-      :value="pagination.page"
-      :length="pagination.totalPages"
+      v-if="total_pages > 1"
+      :value="current_page"
+      :length="total_pages"
+      :disabled="loading"
+      :total-visible="7"
+      color="#273c32"
       class="mt-8"
-      @input="changePage"
+      @input="loadProducts"
     />
   </v-container>
 </template>
 
 <script>
+import ProductCard from '@/components/product/ProductCard.vue'
 import { getProductPage } from '@/api/products'
-import { CATEGORIES } from '@/constants/lookups'
-
-const SEARCH_DELAY = 400
-const PAGE_SIZE = 12
-
-const SORT_OPTIONS = [
-  {
-    text: 'Default',
-    value: 'default',
-  },
-  {
-    text: 'Price: Low to High',
-    value: 'price_asc',
-    sort: 'price',
-    order: 'asc',
-  },
-  {
-    text: 'Price: High to Low',
-    value: 'price_desc',
-    sort: 'price',
-    order: 'desc',
-  },
-  {
-    text: 'Name: A to Z',
-    value: 'name_asc',
-    sort: 'name',
-    order: 'asc',
-  },
-  {
-    text: 'Name: Z to A',
-    value: 'name_desc',
-    sort: 'name',
-    order: 'desc',
-  },
-  {
-    text: 'Highest Rating',
-    value: 'rating_desc',
-    sort: 'rating',
-    order: 'desc',
-  },
-]
 
 export default {
-  async asyncData({ $api, query, error }) {
-    const requestedPage = Number(query.page)
-
-    const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
-
-    const search = typeof query.q === 'string' ? query.q.trim() : ''
-
-    const sortOption = SORT_OPTIONS.find((item) => {
-      return item.sort === query.sort && item.order === query.order
-    })
-
-
-    const isValidCategory = CATEGORIES.some((item) => item.name === query.category)
-
-    const category = isValidCategory ? query.category : undefined
-
-    try {
-      const response = await getProductPage($api, {
-        page,
-        limit: PAGE_SIZE,
-        q: search || undefined,
-        sort: sortOption?.sort,
-        order: sortOption?.order,
-        category,
-      })
-
-      return {
-        products: response.data,
-        pagination: response.pagination,
-        search,
-      }
-    } catch (err) {
-      error({
-        statusCode: 500,
-        message: 'Failed to load products.',
-      })
-    }
+  components: {
+    ProductCard,
   },
 
   data() {
     return {
-      search: '',
-      search_timer: null,
+      products: [],
+      loading: true,
+      error_message: '',
+      current_page: 1,
+      total_pages: 1,
+      total: 0,
     }
   },
 
-  computed: {
-    categories() {
-      return CATEGORIES
-    },
-
-    selectedCategory() {
-      const category = this.$route.query.category
-
-      const isValid = this.categories.some((item) => item.name === category)
-
-      return isValid ? category : null
-    },
-
-    sortOptions() {
-      return SORT_OPTIONS
-    },
-
-    selectedSort() {
-      const { sort, order } = this.$route.query
-
-      const option = SORT_OPTIONS.find((item) => {
-        return item.sort === sort && item.order === order
-      })
-
-      return option ? option.value : 'default'
-    },
-  },
-
-  watch: {
-    search(value) {
-      clearTimeout(this.search_timer)
-
-      this.search_timer = setTimeout(() => {
-        this.applySearch(value)
-      }, SEARCH_DELAY)
-    },
-  },
-
-  watchQuery: ['page', 'q', 'sort', 'order', 'category'],
-
-  beforeDestroy() {
-    clearTimeout(this.search_timer)
+  mounted() {
+    this.loadProducts()
   },
 
   methods: {
-    applySearch(value) {
-      const search = (value || '').trim()
-      const currentSearch = this.$route.query.q || ''
+    async loadProducts(page = 1) {
+      this.loading = true
+      this.error_message = ''
+      this.current_page = page
 
-      if (search === currentSearch) return
+      try {
+        const response = await getProductPage(this.$api, {
+          page,
+        })
 
-      return this.$router.replace({
-        query: {
-          ...this.$route.query,
-          page: '1',
-          q: search || undefined,
-        },
-      })
-    },
-
-    changePage(page) {
-      if (page === this.pagination.page) return
-
-      return this.$router.push({
-        query: {
-          ...this.$route.query,
-          page: String(page),
-        },
-      })
-    },
-
-    changeSort(value) {
-      const option = SORT_OPTIONS.find((item) => item.value === value)
-
-      if (!option) return
-      if (value === this.selectedSort) return
-
-      return this.$router.push({
-        query: {
-          ...this.$route.query,
-          page: '1',
-          sort: option.sort,
-          order: option.order,
-        },
-      })
-    },
-
-    changeCategory(value) {
-      const category = value || null
-
-      const isValid = category === null || this.categories.some((item) => item.name === category)
-
-      if (!isValid) return
-      if (category === this.selectedCategory) return
-
-      return this.$router.push({
-        query: {
-          ...this.$route.query,
-          page: '1',
-          category: category || undefined,
-        },
-      })
+        this.products = response.data
+        this.current_page = response.pagination.page
+        this.total_pages = response.pagination.totalPages
+        this.total = response.pagination.total
+      } catch (error) {
+        this.error_message =
+          error.response?.data?.message || error.message || 'Failed to load products.'
+      } finally {
+        this.loading = false
+      }
     },
   },
 }
 </script>
+
+<style scoped>
+.products-page {
+  max-width: 1440px;
+}
+
+.page-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #78877d;
+}
+
+.page-header h1 {
+  margin: 8px 0;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  color: #273c32;
+}
+
+.page-header p {
+  font-size: 15px;
+  color: #858980;
+}
+
+.products-count {
+  font-size: 14px;
+  color: #78877d;
+}
+</style>

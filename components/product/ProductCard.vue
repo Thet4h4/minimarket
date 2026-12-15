@@ -1,61 +1,63 @@
 <template>
-  <v-card class="product-card" height="100%" flat>
-    <div class="product-image-wrapper" @click="openDetails">
-      <ProductImage :src="product.thumbnail" :alt="product.title" height="175" />
-    </div>
+  <v-card outlined flat class="product-card">
+    <nuxt-link :to="productRoute" class="product-media">
+      <ProductImage :src="imageSrc" :alt="product.name" :aspect-ratio="4 / 3" />
+    </nuxt-link>
 
-    <v-card-text class="px-4 pt-4 pb-2">
-      <div class="d-flex align-center justify-space-between mb-3">
-        <v-chip x-small class="category-chip">
-          {{ product.category }}
-        </v-chip>
+    <div class="product-content">
+      <div class="product-meta">
+        <span>{{ saleType }}</span>
 
-        <v-chip small :color="isAvailable ? 'success' : 'error'" outlined>
-          {{ isAvailable ? 'In Stock' : 'Unavailable' }}
-        </v-chip>
+        <span v-if="product.code != null"> #{{ product.code }} </span>
       </div>
 
-      <h3 class="product-title">
-        {{ product.title }}
+      <h3 class="product-name" dir="auto">
+        {{ product.name }}
       </h3>
 
-      <div class="product-price">${{ Number(product.price).toFixed(2) }}</div>
-    </v-card-text>
+      <v-spacer />
 
-    <v-card-actions class="px-4 pb-2">
-      <v-btn
-        block
-        depressed
-        class="cart-button"
-        :class="isInCart ? 'added-button' : 'add-button'"
-        :disabled="!isAvailable"
-        @click="addToCart"
-      >
-        <v-icon left>
-          {{ isInCart ? 'mdi-check-circle' : 'mdi-cart-plus' }}
-        </v-icon>
+      <v-divider class="my-4" />
 
-        {{ isInCart ? `Added to Cart (${cartQuantity})` : 'Add to Cart' }}
+      <div class="price-section">
+        <span class="price-label">Price</span>
+
+        <div class="original-price">
+          <span v-if="hasDiscount">
+            {{ originalPrice }}
+          </span>
+        </div>
+
+        <span class="product-price">
+          {{ formattedPrice }}
+        </span>
+      </div>
+
+      <v-btn block depressed dark color="#273c32" class="view-button mt-4" :to="productRoute">
+        View product
+
+        <v-icon right small> mdi-arrow-right </v-icon>
       </v-btn>
-    </v-card-actions>
-
-    <v-card-actions class="px-4 pb-4 pt-0">
-      <v-btn block text class="details-button" @click="openDetails">
-        View Details
-        <v-icon right small>mdi-arrow-right</v-icon>
-      </v-btn>
-    </v-card-actions>
-
-    <ProductDetailsDialog v-model="detailsOpen" :product="product" />
+    </div>
   </v-card>
 </template>
 
 <script>
-import ProductDetailsDialog from './ProductDetailsDialog.vue'
-import { isProductAvailable } from '@/utils/product'
+import ProductImage from './ProductImage.vue'
+
+import {
+  hasProductDiscount,
+  getProductPrice,
+  formatProductPrice,
+  getProductSaleType,
+  resolveProductImage,
+} from '@/utils/product'
+
 export default {
+  name: 'ProductCard',
+
   components: {
-    ProductDetailsDialog,
+    ProductImage,
   },
 
   props: {
@@ -65,36 +67,29 @@ export default {
     },
   },
 
-  data() {
-    return {
-      detailsOpen: false,
-    }
-  },
-
   computed: {
-    isAvailable() {
-      return isProductAvailable(this.product)
-    },
-    cartItem() {
-      return this.$store.state.cart.find((item) => item.id === this.product.id)
+    imageSrc() {
+      return resolveProductImage(this.product.main_picture_path, this.$config.imageBaseURL)
     },
 
-    isInCart() {
-      return Boolean(this.cartItem)
+    hasDiscount() {
+      return hasProductDiscount(this.product)
     },
 
-    cartQuantity() {
-      return this.cartItem ? this.cartItem.quantity : 0
-    },
-  },
-
-  methods: {
-    openDetails() {
-      this.detailsOpen = true
+    formattedPrice() {
+      return formatProductPrice(getProductPrice(this.product))
     },
 
-    addToCart() {
-      this.$store.dispatch('addToCart', this.product)
+    originalPrice() {
+      return formatProductPrice(this.product.base_price)
+    },
+
+    saleType() {
+      return getProductSaleType(this.product)
+    },
+
+    productRoute() {
+      return `/products/${this.product.id}`
     },
   },
 }
@@ -102,111 +97,88 @@ export default {
 
 <style scoped>
 .product-card {
-  border: 1px solid #edf0f4;
-  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   overflow: hidden;
-  background: #ffffff;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  container-type: inline-size;
-}
-@container (max-width: 280px) {
-  .product-title {
-    font-size: 0.9rem;
-    min-height: auto;
-  }
 
-  .product-price {
-    font-size: 1rem;
-  }
+  border-radius: 16px;
+  border-color: #e3e7e1;
 
-  .cart-button {
-    font-size: 0.75rem;
-  }
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .product-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 24px rgba(23, 37, 84, 0.08);
+  border-color: #9baa9d;
+  box-shadow: 0 6px 24px rgba(39, 60, 50, 0.06);
 }
 
-.product-image-wrapper {
-  padding: 0;
-  background: #ffffff;
-  cursor: pointer;
+.product-media {
+  display: block;
+  padding: 8px;
 }
 
-.product-image {
-  background: transparent;
+.product-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 16px;
 }
 
-.product-title {
-  min-height: 42px;
-  color: #172554;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.5;
+.product-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+
+  margin-bottom: 12px;
+
+  font-size: 11px;
+  font-weight: 500;
+  color: #78877d;
+}
+
+.product-name {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: #273c32;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+
+  overflow: hidden;
+}
+
+.price-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.price-label {
+  font-size: 12px;
+  color: #898989;
+}
+
+.original-price {
+  min-height: 20px;
+  font-size: 13px;
+  color: #999;
+  text-decoration: line-through;
 }
 
 .product-price {
-  margin-top: 8px;
-  color: #0891b2;
-  font-size: 19px;
-  font-weight: 800;
-}
-
-.category-chip {
-  background: #dbeafe !important;
-  color: #1d4ed8 !important;
+  font-size: 22px;
   font-weight: 700;
-  text-transform: capitalize;
+  color: #273c32;
 }
 
-.stock-chip {
-  background: #cffafe !important;
-  color: #0e7490 !important;
-}
-
-.out-stock-chip {
-  background: #fee2e2 !important;
-  color: #b91c1c !important;
-}
-
-.cart-button {
-  height: 40px !important;
-  border-radius: 9px;
-  font-weight: 700;
+.view-button {
+  border-radius: 8px;
+  font-weight: 600;
   text-transform: none;
-  letter-spacing: 0;
-  transition: background 0.2s ease;
-}
-
-.add-button {
-  background: #258653 !important;
-  color: #ffffff !important;
-}
-
-.add-button:hover {
-  background: #1d7044 !important;
-}
-
-.added-button {
-  background: #0891b2 !important;
-  color: #ffffff !important;
-}
-
-.added-button:hover {
-  background: #0e7490 !important;
-}
-
-.cart-button.v-btn--disabled {
-  background: #e5e7eb !important;
-  color: #9ca3af !important;
-}
-
-.details-button {
-  color: #0891b2 !important;
-  font-weight: 700;
-  text-transform: none;
-  letter-spacing: 0;
+  letter-spacing: normal;
 }
 </style>

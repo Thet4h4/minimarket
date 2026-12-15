@@ -10,26 +10,36 @@
         <v-icon left small>mdi-plus</v-icon> Add product
       </v-btn>
     </div>
+
     <v-divider class="my-5" />
-    <v-alert v-if="success_message" type="success" text dense role="status">
+
+    <v-alert v-if="success_message" type="success" text dense>
       {{ success_message }}
+    </v-alert>
+
+    <v-alert v-if="error_message && !form_open && !delete_open" type="error" text dense>
+      {{ error_message }}
     </v-alert>
 
     <BaseTable
       ref="productsTable"
-      url="/products"
+      url="/product"
+      method="POST"
       :headers="headers"
       :actions="actions"
-      @view="handleView"
-      @edit="openForm"
-      @delete="openDelete"
+      :request-mapper="requestMapper"
+      :response-mapper="responseMapper"
+      :page-size="20"
+      :page-size-selectable="false"
+      :searchable="false"
     />
+
+    <ProductDetailsDialog v-model="details_open" :product="selected_product" />
 
     <v-dialog v-model="form_open" max-width="620" :persistent="is_saving">
       <ProductForm
         v-if="form_open"
         :product="selected_product"
-        :categories="categories"
         :loading="is_saving"
         :error-message="error_message"
         @submit="saveProduct"
@@ -40,13 +50,18 @@
     <v-dialog v-model="delete_open" max-width="420" :persistent="is_saving">
       <v-card class="pa-5">
         <h2 class="text-h6 mb-3">Delete product?</h2>
+
         <p>
           Delete <strong>{{ selected_product && selected_product.name }}</strong
           >?
         </p>
-        <v-alert v-if="error_message" type="error" text dense>{{ error_message }}</v-alert>
+
+        <v-alert v-if="error_message" type="error" text dense>
+          {{ error_message }}
+        </v-alert>
+
         <div class="d-flex justify-end">
-          <v-btn text :disabled="is_saving" @click="delete_open = false">Cancel</v-btn>
+          <v-btn text :disabled="is_saving" @click="delete_open = false"> Cancel </v-btn>
           <v-btn
             color="error"
             depressed
@@ -64,55 +79,49 @@
 
 <script>
 import ProductForm from '@/components/admin/ProductForm.vue'
-import { createProduct, updateProduct, deleteProduct } from '@/api/products'
-import { CATEGORIES } from '@/constants/lookups'
-import { isProductAvailable } from '@/utils/product'
-
-const CATEGORY_OPTIONS = [...new Set([...CATEGORIES.map((item) => item.name), 'Audio'])].map(
-  (name) => ({ text: name, value: name })
-)
+import ProductDetailsDialog from '@/components/product/ProductDetailsDialog.vue'
+import { getProductById, createProduct, updateProduct, deleteProduct } from '@/api/products'
+import { formatProductPrice } from '@/utils/product'
 
 const HEADERS = [
-  { text: 'ID', value: 'id' },
-  { text: 'Created At', value: 'createdAt', format: 'jalali' },
-  { text: 'Name', value: 'name', sortable: true, width: '180px', filter: { type: 'search' } },
+  { text: 'Code', value: 'code' },
   {
-    text: 'Category',
-    value: 'category',
-    filter: { type: 'autocomplete', items: CATEGORY_OPTIONS, server: true },
+    text: 'Name',
+    value: 'name',
+    width: '180px',
+    filter: { type: 'text', placeholder: 'Search...' },
   },
-  { text: 'Price', value: 'price', format: 'currency', sortable: true },
-  { text: 'Stock', value: 'stock' },
-  { text: 'Rating', value: 'rating', sortable: true },
+  {
+    text: 'Price',
+    value: 'base_price',
+    format: formatProductPrice,
+  },
+  {
+    text: 'Discounted Price',
+    value: 'discounted_base_price',
+    format: formatProductPrice,
+  },
   {
     text: 'Status',
-    value: 'availability',
-    getValue: (item) => (isProductAvailable(item) ? 'available' : 'unavailable'),
+    value: 'status',
     format: 'status',
-    labels: { available: 'Available', unavailable: 'Unavailable' },
-    colors: { available: 'success', unavailable: 'error' },
-    filter: {
-      type: 'toggle',
-      items: [
-        { text: 'All', value: null },
-        { text: 'Available', value: 'available' },
-        { text: 'Unavailable', value: 'unavailable' },
-      ],
+    labels: {
+      active: 'Active',
+      hidden: 'Hidden',
+      draft: 'Draft',
+      unavailable: 'Unavailable',
     },
+    colors: { active: 'success', unavailable: 'error' },
   },
-]
-
-const ACTIONS = [
-  { name: 'view', label: 'View product', icon: 'mdi-eye-outline' },
-  { name: 'edit', label: 'Edit product', icon: 'mdi-pencil-outline', color: 'primary' },
-  { name: 'delete', label: 'Delete product', icon: 'mdi-delete-outline', color: 'error' },
+  { text: 'Created At', value: 'created_at', format: 'jalali' },
 ]
 
 export default {
-  components: { ProductForm },
   layout: 'admin',
+  components: { ProductForm, ProductDetailsDialog },
   data() {
     return {
+      details_open: false,
       form_open: false,
       delete_open: false,
       selected_product: null,
@@ -126,25 +135,60 @@ export default {
       return HEADERS
     },
     actions() {
-      return ACTIONS
-    },
-    categories() {
-      return CATEGORY_OPTIONS
+      return [
+        { name: 'view', handler: this.handleView, disabled: this.is_saving },
+        { name: 'edit', handler: this.openForm, disabled: this.is_saving },
+        { name: 'delete', handler: this.openDelete, disabled: this.is_saving },
+      ]
     },
   },
   methods: {
-    handleView(item) {
-      return this.$router.push(`/products/${item.id}`)
+    requestMapper(params) {
+      return {
+        params: { page: params.page },
+        data: { sortBy: 'sort', orderBy: 'ASC' },
+      }
     },
-    openForm(item = null) {
-      if (this.is_saving) return
+    responseMapper(response) {
+      const model = response.data.model
+
+      return {
+        items: model.data,
+        total: model.total,
+        pageSize: model.per_page,
+      }
+    },
+    handleView(item) {
       this.selected_product = item
+      this.details_open = true
+    },
+    async openForm(item = null) {
+      if (this.is_saving) return
+
       this.error_message = ''
       this.success_message = ''
-      this.form_open = true
+      this.selected_product = null
+
+      if (!item) {
+        this.form_open = true
+        return
+      }
+
+      this.is_saving = true
+
+      try {
+        this.selected_product = await getProductById(this.$api, item.id)
+        this.form_open = true
+      } catch (error) {
+        this.error_message =
+          error.response?.data?.message || error.message || 'Unable to load product.'
+      } finally {
+        this.is_saving = false
+      }
     },
     openDelete(item) {
       if (this.is_saving) return
+
       this.selected_product = item
       this.error_message = ''
       this.success_message = ''
@@ -152,17 +196,39 @@ export default {
     },
     async saveProduct(payload) {
       if (this.is_saving) return
+
       this.is_saving = true
       this.error_message = ''
+
       try {
         const product = this.selected_product
-        if (product) await updateProduct(this.$api, product.id, payload)
-        else await createProduct(this.$api, payload)
+
+        if (product) {
+          // Preserve existing product metadata.
+          await updateProduct(this.$api, product.id, {
+            mixturable: product.mixturable,
+            tracking_code: product.tracking_code,
+            categories: product.categories?.map((item) => item.id),
+            keywords: product.keywords?.map((item) => item.value),
+            description: product.description?.description,
+            seo_description: product.description?.seo_description,
+            specefics_table: product.description?.specefics_table,
+            additional_description: product.description?.additional_description,
+            excerpt_description: product.description?.excerpt_description,
+            ...payload,
+          })
+        } else {
+          await createProduct(this.$api, {
+            mixturable: 0,
+            ...payload,
+          })
+        }
 
         this.form_open = false
-        this.success_message = `${
-          product ? 'Update' : 'Create'
-        } request succeeded. Demo API does not persist changes.`
+        this.success_message = product
+          ? 'Product updated successfully.'
+          : 'Product created successfully.'
+
         await this.$refs.productsTable.refresh()
       } catch (error) {
         this.error_message =
@@ -173,12 +239,16 @@ export default {
     },
     async removeProduct() {
       if (this.is_saving || !this.selected_product) return
+
       this.is_saving = true
       this.error_message = ''
+
       try {
         await deleteProduct(this.$api, this.selected_product.id)
+
         this.delete_open = false
-        this.success_message = 'Delete request succeeded. Demo API does not persist changes.'
+        this.success_message = 'Product deleted successfully.'
+
         await this.$refs.productsTable.refresh()
       } catch (error) {
         this.error_message =

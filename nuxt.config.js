@@ -28,6 +28,7 @@ export default {
   publicRuntimeConfig: {
     apiBaseURL: 'https://sehregoli-test-api.sifb.ir/api/v1',
     apiTimeout: 15000,
+    imageBaseURL: process.env.IMAGE_BASE_URL || '',
   },
   css: ['@mdi/font/css/materialdesignicons.css', '@/assets/css/main.css'],
 
@@ -53,6 +54,7 @@ export default {
   },
 
   vuetify: {
+    defaultAssets: false,
     optionsPath: './vuetify.options.js',
   },
 
