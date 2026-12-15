@@ -15,15 +15,17 @@
             <BaseInput
               id="login-username"
               v-model="username"
-              label="Username"
-              type="text"
+              label="Phone number"
+              type="tel"
+              inputmode="numeric"
               autocomplete="username"
-              prepend-inner-icon="mdi-account-outline"
-              rules="required"
+              placeholder="09123456789"
+              prepend-inner-icon="mdi-cellphone"
+              rules="phone"
+              maxlength="11"
               :disabled="loading"
               required
             />
-
             <BaseInput
               id="login-password"
               v-model="password"
