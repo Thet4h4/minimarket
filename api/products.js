@@ -5,10 +5,7 @@ export const getProductPage = async (
 ) => {
   const response = await api.$post(
     '/product',
-    {
-      sortBy,
-      orderBy,
-    },
+    { sortBy, orderBy },
     {
       ...config,
       params: {
@@ -41,7 +38,6 @@ export const getProductById = async (api, id, config = {}) => {
   body.append('id', id)
 
   const response = await api.$post('/product/show', body, config)
-
   const product = response.data?.data
 
   if (!product?.id) {
@@ -51,8 +47,26 @@ export const getProductById = async (api, id, config = {}) => {
   return product
 }
 
-export const createProduct = (api, payload) => api.$post('/products', payload)
+const createFormData = (payload) => {
+  const body = new FormData()
 
-export const updateProduct = (api, id, payload) => api.$patch(`/products/${id}`, payload)
+  Object.entries(payload).forEach(([key, value]) => {
+    if (value == null) return
 
-export const deleteProduct = (api, id) => api.$delete(`/products/${id}`)
+    if (Array.isArray(value)) {
+      value.forEach((item) => body.append(`${key}[]`, item))
+    } else {
+      body.append(key, value)
+    }
+  })
+
+  return body
+}
+
+export const createProduct = (api, payload) => api.$post('/product/insert', createFormData(payload))
+
+export const updateProduct = (api, id, payload) =>
+  api.$post('/product/update', createFormData({ ...payload, id }))
+
+export const deleteProduct = (api, id) =>
+  api.$post('/product/delete', createFormData({ id, confirm_delete: 0 }))
