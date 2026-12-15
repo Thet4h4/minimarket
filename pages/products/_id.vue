@@ -1,198 +1,328 @@
 <template>
-  <v-container class="product-detail-container py-10">
+  <v-container class="product-details-page py-10">
     <v-btn text color="primary" to="/products" class="mb-6">
-      <v-icon left>mdi-arrow-left</v-icon>
-      Back to Products
+      <v-icon left small>mdi-arrow-left</v-icon>
+      Back to products
     </v-btn>
 
-    <v-card flat class="detail-card">
-      <v-row align="center" no-gutters>
-        <v-col cols="12" md="6">
-          <div class="detail-image-wrapper">
-            <ProductImage :src="product.thumbnail" :alt="product.title" height="360" />
-          </div>
-        </v-col>
+    <!-- Loading -->
+    <div v-if="loading" class="text-center py-16">
+      <v-progress-circular indeterminate color="primary" size="40" />
+    </div>
 
-        <v-col cols="12" md="6">
-          <div class="detail-content">
-            <div class="d-flex flex-wrap mb-4">
-              <v-chip class="category-chip mr-2 mb-2">
-                {{ product.category }}
-              </v-chip>
+    <!-- Error -->
+    <v-alert v-else-if="error_message" type="error" outlined>
+      {{ error_message }}
 
-              <v-chip :class="product.stock > 0 ? 'stock-chip' : 'out-stock-chip'" class="mb-2">
-                {{ product.stock > 0 ? 'In Stock' : 'Out of Stock' }}
-              </v-chip>
+      <v-btn text small @click="loadProduct"> Retry </v-btn>
+    </v-alert>
+
+    <!-- Product Details -->
+    <div v-else-if="product">
+      <v-card flat outlined class="detail-card">
+        <v-row no-gutters>
+          <!-- Product Image -->
+          <v-col cols="12" md="6">
+            <div class="detail-media">
+              <ProductImage :src="imageSrc" :alt="product.name" :aspect-ratio="1" />
             </div>
+          </v-col>
 
-            <h1 class="detail-title">
-              {{ product.title }}
-            </h1>
+          <!-- Product Information -->
+          <v-col cols="12" md="6">
+            <div class="detail-content">
+              <div class="product-code">PRODUCT #{{ product.code }}</div>
 
-            <div class="d-flex align-center mb-5">
-              <v-rating
-                :value="product.rating"
-                color="amber"
-                background-color="grey lighten-2"
-                half-increments
-                readonly
-                dense
-                small
-              />
+              <h1 class="product-name" dir="auto">
+                {{ product.name }}
+              </h1>
 
-              <span class="grey--text ml-2"> {{ product.rating }} / 5 </span>
-            </div>
+              <div class="product-meta">
+                <v-chip
+                  v-for="category in categories"
+                  :key="category.id"
+                  small
+                  outlined
+                  color="primary"
+                >
+                  {{ category.title }}
+                </v-chip>
 
-            <p v-if="product.description" class="detail-description">
-              {{ product.description }}
-            </p>
-
-            <div class="product-information mb-6">
-              <div class="information-row">
-                <span>SKU</span>
-                <strong>{{ product.sku }}</strong>
+                <span>{{ saleType }}</span>
               </div>
 
+              <v-divider class="my-6" />
+
+              <!-- Variations -->
+              <v-select
+                v-if="variations.length"
+                v-model="selected_variation_id"
+                :items="variationOptions"
+                item-text="text"
+                item-value="value"
+                label="Product variation"
+                outlined
+                dense
+                hide-details
+              />
+
+              <!-- Price -->
+              <div class="price-section mt-6">
+                <span class="price-label"> Price </span>
+
+                <span v-if="hasDiscount" class="original-price">
+                  {{ originalPrice }}
+                </span>
+
+                <span class="product-price">
+                  {{ formattedPrice }}
+                </span>
+              </div>
+
+              <v-divider class="my-6" />
+
+              <!-- Metadata -->
               <div class="information-row">
-                <span>Category</span>
-                <strong>{{ product.category }}</strong>
+                <span>Product code</span>
+                <strong>{{ product.code }}</strong>
               </div>
 
               <div class="information-row">
                 <span>Status</span>
 
-                <v-chip :color="product.status === 'active' ? 'success' : 'grey'" small outlined>
+                <v-chip small outlined :color="product.status === 'active' ? 'success' : 'grey'">
                   {{ product.status }}
                 </v-chip>
               </div>
 
               <div class="information-row">
-                <span>Available Stock</span>
-                <strong>{{ product.stock }}</strong>
+                <span>Views</span>
+
+                <strong>
+                  <v-icon small>mdi-eye-outline</v-icon>
+                  {{ product.visit_count }}
+                </strong>
               </div>
             </div>
+          </v-col>
+        </v-row>
+      </v-card>
 
-            <div class="detail-price">
-              {{ formattedPrice }}
-            </div>
+      <!-- Description -->
+      <v-card v-if="descriptionText" flat outlined class="information-card mt-6">
+        <h2 class="section-title">Description</h2>
 
-            <p class="stock-text">{{ product.stock }} items available</p>
+        <p class="product-description" dir="auto">
+          {{ descriptionText }}
+        </p>
+      </v-card>
 
-            <v-btn
-              block
-              large
-              depressed
-              class="detail-cart-button"
-              :disabled="product.stock <= 0 || product.status !== 'active'"
-              @click="addToCart"
-            >
-              <v-icon left>mdi-cart-plus</v-icon>
-              Add to Cart
-            </v-btn>
+      <!-- Specifications -->
+      <v-card v-if="specifications.length" flat outlined class="information-card mt-6">
+        <h2 class="section-title">Specifications</h2>
 
-            <v-alert v-if="cart_message" :type="cart_message_type" dense text class="mt-4">
-              {{ cart_message }}
-            </v-alert>
-          </div>
-        </v-col>
-      </v-row>
-    </v-card>
+        <div v-for="(item, index) in specifications" :key="index" class="information-row">
+          <span>{{ item.label }}</span>
+          <strong>{{ item.value }}</strong>
+        </div>
+      </v-card>
+    </div>
   </v-container>
 </template>
 
 <script>
-import { getProductById } from '@/api/products'
 import ProductImage from '@/components/product/ProductImage.vue'
-import { CART_RESULT_MESSAGES } from '@/constants/cart'
+import { getProductById } from '@/api/products'
+
+import { formatProductPrice, getProductSaleType, resolveProductImage } from '@/utils/product'
+
 export default {
+  name: 'ProductDetailsPage',
+
   components: {
     ProductImage,
   },
 
-  async asyncData({ $api, params, error }) {
-    const id = Number(params.id)
-
-    if (!Number.isSafeInteger(id) || id <= 0) {
-      return error({
-        statusCode: 404,
-        message: 'Invalid product ID.',
-      })
-    }
-
-    try {
-      const product = await getProductById($api, id)
-
-      return {
-        product,
-      }
-    } catch (err) {
-      const statusCode = err.response?.status
-
-      if (statusCode === 404) {
-        return error({
-          statusCode: 404,
-          message: 'Product not found.',
-        })
-      }
-
-      return error({
-        statusCode: 500,
-        message: 'Failed to load product details.',
-      })
-    }
-  },
-
   data() {
     return {
-      cart_message: '',
-      cart_message_type: 'success',
+      product: null,
+      loading: true,
+      error_message: '',
+      selected_variation_id: null,
+      request_id: 0,
     }
   },
 
   head() {
     return {
-      title: `${this.product.title} | MiniMarket`,
-
-      meta: [
-        {
-          hid: 'description',
-          name: 'description',
-          content: this.product.description || this.product.title,
-        },
-      ],
+      title: this.product ? `${this.product.name} | MiniMarket` : 'Product Details | MiniMarket',
     }
   },
 
   computed: {
+    imageSrc() {
+      return resolveProductImage(this.product?.main_picture_path, this.$config.imageBaseURL)
+    },
+
+    categories() {
+      return this.product?.categories || []
+    },
+
+    saleType() {
+      return this.product ? getProductSaleType(this.product) : ''
+    },
+
+    variations() {
+      const retail = this.product?.has_single_sell
+        ? this.product.single_sell_variation_combinations
+        : []
+
+      const wholesale = this.product?.has_whole_sell
+        ? this.product.wholeSellVariationCombinations
+        : []
+
+      return [...(retail || []), ...(wholesale || [])]
+    },
+
+    variationOptions() {
+      return this.variations.map((item) => {
+        const values = [
+          item.variation1_info?.value,
+          item.variation2_info?.value,
+          item.variation3_info?.value,
+        ].filter(Boolean)
+
+        const label = values.join(' / ') || 'Default'
+
+        const type = item.type === 'whole_sell' ? 'Wholesale' : 'Retail'
+
+        return {
+          text: `${label} — ${type}`,
+          value: item.id,
+        }
+      })
+    },
+
+    selectedVariation() {
+      return this.variations.find((item) => item.id === this.selected_variation_id)
+    },
+
+    hasDiscount() {
+      const price = this.selectedVariation?.price
+      const discounted = this.selectedVariation?.discounted_price
+
+      return (
+        price != null &&
+        discounted != null &&
+        Number.isFinite(Number(price)) &&
+        Number.isFinite(Number(discounted)) &&
+        Number(discounted) < Number(price)
+      )
+    },
+
+    finalPrice() {
+      if (!this.selectedVariation) return null
+
+      return this.hasDiscount
+        ? this.selectedVariation.discounted_price
+        : this.selectedVariation.price
+    },
+
     formattedPrice() {
-      return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: this.product.currency || 'USD',
-      }).format(this.product.price)
+      return formatProductPrice(this.finalPrice)
     },
 
-    cartItem() {
-      return this.$store.state.cart.find((item) => item.id === this.product.id)
+    originalPrice() {
+      return formatProductPrice(this.selectedVariation?.price)
     },
 
-    cartQuantity() {
-      return this.cartItem?.quantity || 0
+    descriptionText() {
+      const html = this.product?.description?.description
+
+      if (typeof html !== 'string') return ''
+
+      // Convert HTML description to plain text.
+      return html
+        .replace(/<\/p>/gi, '\n\n')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .trim()
+    },
+
+    specifications() {
+      const raw = this.product?.description?.specefics_table
+
+      if (!raw) return []
+
+      try {
+        const items = typeof raw === 'string' ? JSON.parse(raw) : raw
+
+        if (!Array.isArray(items)) return []
+
+        return items
+          .filter((item) => item && typeof item === 'object' && !Array.isArray(item))
+          .flatMap((item) =>
+            Object.entries(item).map(([label, value]) => ({
+              label,
+              value,
+            }))
+          )
+      } catch {
+        return []
+      }
     },
   },
 
+  watch: {
+    '$route.params.id'() {
+      this.loadProduct()
+    },
+  },
+
+  mounted() {
+    this.loadProduct()
+  },
+
+  beforeDestroy() {
+    this.request_id++
+  },
+
   methods: {
-    async addToCart() {
-      this.cart_message = ''
+    async loadProduct() {
+      const requestId = ++this.request_id
+
+      this.loading = true
+      this.error_message = ''
+      this.product = null
+      this.selected_variation_id = null
 
       try {
-        const result = await this.$store.dispatch('addToCart', this.product)
+        const id = this.$route.params.id
 
-        this.cart_message = CART_RESULT_MESSAGES[result.code]
+        if (typeof id !== 'string' || !id.trim()) {
+          throw new Error('Invalid product ID.')
+        }
 
-        this.cart_message_type = result.success ? 'success' : 'warning'
+        const product = await getProductById(this.$api, id)
+
+        if (requestId !== this.request_id) return
+
+        this.product = product
+
+        const defaultVariation =
+          this.variations.find((item) => Number(item.is_default) === 1) || this.variations[0]
+
+        this.selected_variation_id = defaultVariation?.id || null
       } catch (error) {
-        this.cart_message_type = 'error'
-        this.cart_message = 'Failed to add product to your cart.'
+        if (requestId !== this.request_id) return
+
+        this.error_message =
+          error.response?.data?.message || error.message || 'Failed to load product details.'
+      } finally {
+        if (requestId === this.request_id) {
+          this.loading = false
+        }
       }
     },
   },
@@ -200,56 +330,70 @@ export default {
 </script>
 
 <style scoped>
-.product-detail-container {
+.product-details-page {
   max-width: 1200px;
 }
 
 .detail-card {
-  border: 1px solid #e5e7eb;
-  border-radius: 20px;
   overflow: hidden;
+  border-radius: 20px;
+  border-color: #e3e7e1;
 }
 
-.detail-image-wrapper {
-  padding: 32px;
+.detail-media {
+  padding: 24px;
 }
 
 .detail-content {
-  padding: 40px;
+  padding: 32px;
 }
 
-.detail-title {
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.4;
+.product-code {
   margin-bottom: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #78877d;
 }
 
-.detail-description {
-  color: #64748b;
-  line-height: 1.8;
-  margin-bottom: 24px;
+.product-name {
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 700;
+  line-height: 1.6;
+  color: #273c32;
 }
 
-.category-chip {
-  background-color: #eff6ff !important;
-  color: #2563eb !important;
+.product-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: #78877d;
 }
 
-.stock-chip {
-  background-color: #dcfce7 !important;
-  color: #15803d !important;
+.price-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.out-stock-chip {
-  background-color: #fee2e2 !important;
-  color: #dc2626 !important;
+.price-label {
+  font-size: 13px;
+  color: #898989;
 }
 
-.product-information {
-  padding: 8px 20px;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
+.original-price {
+  font-size: 16px;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.product-price {
+  font-size: 34px;
+  font-weight: 700;
+  color: #273c32;
 }
 
 .information-row {
@@ -262,45 +406,47 @@ export default {
 }
 
 .information-row:not(:last-child) {
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid #edf0ed;
 }
 
 .information-row span {
-  color: #64748b;
+  color: #78877d;
 }
 
-.detail-price {
-  font-size: 32px;
+.information-row strong {
+  color: #273c32;
+}
+
+.information-card {
+  padding: 28px;
+  border-radius: 16px;
+  border-color: #e3e7e1;
+}
+
+.section-title {
+  margin-bottom: 20px;
+  font-size: 20px;
   font-weight: 700;
-  color: #2563eb;
-  margin-bottom: 8px;
+  color: #273c32;
 }
 
-.stock-text {
-  font-size: 14px;
+.product-description {
+  margin: 0;
+  white-space: pre-line;
+  line-height: 2.2;
+  font-size: 15px;
   color: #64748b;
-  margin-bottom: 24px;
-}
-
-.detail-cart-button {
-  background-color: #2563eb !important;
-  color: white !important;
-  border-radius: 10px;
-  text-transform: none;
-  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 959px) {
-  .detail-image-wrapper {
+  .detail-media {
+    padding: 16px;
+  }
+
+  .detail-content,
+  .information-card {
     padding: 20px;
-  }
-
-  .detail-content {
-    padding: 24px;
-  }
-
-  .detail-title {
-    font-size: 24px;
   }
 }
 </style>
