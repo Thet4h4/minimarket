@@ -5,10 +5,8 @@
         <h1 class="text-h5 font-weight-bold mb-2">Products</h1>
         <p class="grey--text text--darken-1 mb-0">Manage your products.</p>
       </div>
-      <v-spacer />
-      <v-btn color="primary" depressed :disabled="is_saving" @click="openForm()">
-        <v-icon left small>mdi-plus</v-icon> Add product
-      </v-btn>
+
+      <v-divider class="my-5" />
     </div>
 
     <v-divider class="my-5" />
@@ -27,6 +25,7 @@
       method="POST"
       :headers="headers"
       :actions="actions"
+      :create-action="createAction"
       :request-mapper="requestMapper"
       :response-mapper="responseMapper"
       :page-size="20"
@@ -84,7 +83,11 @@ import { getProductById, createProduct, updateProduct, deleteProduct } from '@/a
 import { formatProductPrice } from '@/utils/product'
 
 const HEADERS = [
-  { text: 'Code', value: 'code' },
+  {
+    text: 'Code',
+    value: 'code',
+    filter: { type: 'text', placeholder: 'Code' },
+  },
   {
     text: 'Name',
     value: 'name',
@@ -95,11 +98,13 @@ const HEADERS = [
     text: 'Price',
     value: 'base_price',
     format: formatProductPrice,
+    filter: { type: 'number', placeholder: 'Price' },
   },
   {
     text: 'Discounted Price',
     value: 'discounted_base_price',
     format: formatProductPrice,
+    filter: { type: 'number', placeholder: 'Price' },
   },
   {
     text: 'Status',
@@ -112,8 +117,24 @@ const HEADERS = [
       unavailable: 'Unavailable',
     },
     colors: { active: 'success', unavailable: 'error' },
+    filter: {
+      type: 'select',
+      placeholder: 'All',
+      items: [
+        { text: 'All', value: '' },
+        { text: 'Active', value: 'active' },
+        { text: 'Hidden', value: 'hidden' },
+        { text: 'Draft', value: 'draft' },
+        { text: 'Unavailable', value: 'unavailable' },
+      ],
+    },
   },
-  { text: 'Created At', value: 'created_at', format: 'jalali' },
+  {
+    text: 'Created At',
+    value: 'created_at',
+    format: 'jalali',
+    filter: { type: 'date', placeholder: '1405/01/01' },
+  },
 ]
 
 export default {
@@ -140,6 +161,13 @@ export default {
         { name: 'edit', handler: this.openForm, disabled: this.is_saving },
         { name: 'delete', handler: this.openDelete, disabled: this.is_saving },
       ]
+    },
+    createAction() {
+      return {
+        label: 'Add product',
+        handler: () => this.openForm(),
+        disabled: this.is_saving,
+      }
     },
   },
   methods: {

@@ -1,6 +1,19 @@
 <template>
   <div class="base-table">
-    <div v-if="(searchable && !searchHeader) || hasFilters || isRemote" class="toolbar">
+    <div v-if="createAction || searchable || hasFilters || isRemote" class="toolbar">
+      <v-btn
+        v-if="createAction"
+        color="primary"
+        small
+        depressed
+        class="mr-auto"
+        :disabled="createAction.disabled"
+        @click="handleAction(createAction)"
+      >
+        <v-icon left small>mdi-plus</v-icon>
+        {{ createAction.label || 'Add' }}
+      </v-btn>
+
       <BaseInput
         v-if="searchable && !searchHeader"
         :value="search"
@@ -10,14 +23,29 @@
         hide-details
         @input="changeSearch"
       />
+
       <button
         v-if="searchable || hasFilters"
         type="button"
         class="clear-button"
+        :disabled="isLoading"
         @click="clearFilters"
       >
         Clear filters
       </button>
+
+      <v-btn
+        v-if="searchable || hasFilters"
+        color="primary"
+        small
+        depressed
+        :disabled="isLoading"
+        @click="applyFilters"
+      >
+        <v-icon left small>mdi-filter-outline</v-icon>
+        Apply filters
+      </v-btn>
+
       <button
         v-if="isRemote"
         type="button"
@@ -259,7 +287,6 @@ export default {
       applied_search: '',
       filter_values: {},
       applied_filters: {},
-      timer: null,
       request_id: 0,
       page: 1,
       items_per_page: this.pageSize,
@@ -421,7 +448,6 @@ export default {
     this.refresh()
   },
   beforeDestroy() {
-    clearTimeout(this.timer)
     this.request_id++
   },
   methods: {
@@ -457,6 +483,7 @@ export default {
         hideDetails: true,
         placeholder: filter.placeholder || header.text,
         'aria-label': `Filter ${header.text}`,
+        createAction: { type: Object, default: null },
       }
 
       return ['autocomplete', 'select'].includes(filter.type)
@@ -470,20 +497,12 @@ export default {
     },
     changeSearch(value) {
       this.search = value || ''
-      this.scheduleFilters()
     },
     changeFilter(header, value) {
       this.$set(this.filter_values, header.value, value)
+    },
 
-      if (['autocomplete', 'select', 'toggle'].includes(header.filter.type)) this.applyFilters()
-      else this.scheduleFilters()
-    },
-    scheduleFilters() {
-      clearTimeout(this.timer)
-      this.timer = setTimeout(this.applyFilters, 400)
-    },
     applyFilters() {
-      clearTimeout(this.timer)
       this.applied_search = this.search.trim()
       this.applied_filters = { ...this.filter_values }
       this.page = 1
