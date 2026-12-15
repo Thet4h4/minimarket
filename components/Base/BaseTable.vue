@@ -272,6 +272,7 @@ export default {
     searchable: { type: Boolean, default: true },
     selectable: { type: Boolean, default: false },
     value: { type: Array, default: () => [] },
+    createAction: { type: Object, default: null },
     actions: { type: Array, default: () => [] },
     requestMapper: { type: Function, default: null },
     responseMapper: { type: Function, default: null },
